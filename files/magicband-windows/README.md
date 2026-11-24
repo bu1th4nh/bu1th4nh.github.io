@@ -50,3 +50,8 @@ and Adafruit's [BLE Beacon NeoPixels](https://learn.adafruit.com/ble-beacon-neop
 The code was written with help from an AI coding assistant (Claude Code); testing on the real band and wand was done by hand.
 
 Not affiliated with or endorsed by Disney.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The palette names and approximate palette RGB values come from
+Adafruit's MIT-licensed `magicband_protocol.py`.

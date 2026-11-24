@@ -11,19 +11,20 @@ tags:
   - Starlight
   - Windows
   - Python
+  - Disney
 ---
 
 Well, it started with a MagicBand already loaded up with Shortcut to access Google Map, a Starlight wand, and a Cast Member's cart.
 
 Back in January at Magic Kingdom, I turned every Starlight wand on a merch cart red, while mine picked up a new color from hers. "You got me," the Cast Member said. Months later, a chat with Belle about inventions drifted, as my chats tend to do, from bubble wands to the Starlight wand and its BLE-powered spellcasting. And ever since then, one question had been living rent-free in my head:
 
-If a wand can cast a color to another wand over Bluetooth... why can't my laptop?
+If a wand can cast a color to another wand over Bluetooth... why can't my laptop? And, conveniently, while waiting for my coding agent to finish its task, I opened Claude Code, and gathered everything together, along with an RGB LED strip on my table. 
 
 So, yeah, this is the story of how I got my Cinderella 75th Anniversary MagicBand+ and my Starlight Bubble Wand to take orders from my Windows PC. No microcontroller, no Flipper Zero, no phone app. Just software.
 
-<!-- PHOTO 1 (hero): the band and the wand next to the laptop. Replace this comment with:
-![MagicBand+ and Starlight wand next to the laptop](/images/blog/magicband-windows/photo-1.jpg)
--->
+<!-- PHOTO 1 (hero): the band and the wand next to the laptop. Replace this comment with: -->
+![Let's put you guys to the test](/images/blog/magicband-windows/photo-1.jpg)
+
 
 ## First things first: credit where it's due
 
@@ -77,23 +78,23 @@ The dongle could *hear* just fine. It picked up my band, my wand, and my desk. I
 
 Then, after a restart, it got worse: the broadcast refused to even start. Status: **Waiting**. Forever.
 
-## Defusing the bomb: CDPSvc
+## The culprit: CDPSvc
 
 "Waiting" in this API means the radio has no free slot for your advertisement. And my dongle, like a lot of Bluetooth hardware, only has one.
 
 So who was sitting in my seat?
 
-I went down the list of Windows features that might quietly use Bluetooth in the background. Killing the cross-device "Resume" process didn't help. Stopping the per-user Connected Devices Platform service didn't help either. But the moment I stopped the system-wide **Connected Devices Platform Service (`CDPSvc`)**, the one behind Phone Link and "Share across devices," the status flipped straight to **Started**.
+I went down the list of Windows features that might quietly use Bluetooth in the background. Killing the cross-device "Resume" process didn't help. Stopping the per-user Connected Devices Platform service didn't help either. But the moment I stopped the system-wide **Connected Devices Platform Service (`CDPSvc`)**, the one behind Phone Link and "Share across devices," the status flipped straight to **Started**. And I don't need it anyway.
 
 That fixed the "Waiting" problem. But the dongle still never put anything on air. So I went back to the laptop's built-in Realtek radio, the one I had given up on, and tried again with `CDPSvc` stopped.
 
 The iPad saw the packet. And the band lit up red.
 
-<!-- PHOTO 2: the band lit up red (or nRF Connect on the iPad showing the 0x0183 packet). Replace this comment with:
-![The MagicBand+ lit up red from the laptop](/images/blog/magicband-windows/photo-2.jpg)
--->
+<!-- PHOTO 2: the band lit up red (or nRF Connect on the iPad showing the 0x0183 packet). Replace this comment with:-->
+![Well, it's all red now](/images/blog/magicband-windows/photo-2.jpg)
 
-> We fucking made it. - Hardwell, Ultra Miami 2024
+
+> We fucking made it baby - [Hardwell, Ultra Miami 2024](https://youtu.be/w3zCxh-70Ms?t=137)
 
 And it turned out the Realtek's old "failure" had never been the Realtek's fault. It was `CDPSvc` all along.
 
@@ -112,13 +113,13 @@ Once the radio was cooperating, it was time to play.
 - **Vibration.** Every pattern I tried buzzed.
 - **Effects.** Rainbow, a palette cycle, a lightning-style white blink, cross-fades, two-color (center and ring), five-color (one per LED), and a circling animation. For the effects that take colors, I can pick the colors myself.
 
-And the wand? Here's the part that made me grin: **the Starlight wand follows the same commands.** Every effect I sent from the laptop showed up on the wand too (five-color only shows two of its colors there), and so did a custom RGB green. Turns out the wand doesn't just listen to the parade, it listens to my PC.
+And the wand? Here's the part that got me: **the Starlight wand follows the same commands.** Every effect I sent from the laptop showed up on the wand too (five-color only shows two of its colors there), and so did a custom RGB green. Turns out the wand doesn't just listen to the parade, it listens to my PC.
 
 Of course, it couldn't be complete without a proper mission control. So I built a small Streamlit panel for the band and wand, with color pickers, an effect list, vibration, and an off button. Every button runs the same command-line script, so the panel and the terminal always send identical bytes.
 
-<!-- PHOTO 3: the Streamlit panel, or the band and wand playing the same effect. Replace this comment with:
-![The Streamlit panel driving the band and the wand](/images/blog/magicband-windows/photo-3.jpg)
--->
+<!-- PHOTO 3: the Streamlit panel, controllingh. Replace this comment with: -->
+![Better effects!](/images/blog/magicband-windows/photo-3.jpg)
+
 
 The code, panel included, is here: [files/magicband-windows on GitHub](https://github.com/bu1th4nh/bu1th4nh.github.io/tree/master/files/magicband-windows). The README has the setup steps, including the `CDPSvc` part.
 
