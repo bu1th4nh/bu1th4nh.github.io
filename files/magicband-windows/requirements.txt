@@ -1,0 +1,6 @@
+# Windows 10/11 only (WinRT Bluetooth APIs). Versions are the ones tested on 2026-11-24.
+bleak==3.1.0
+streamlit==1.55.0
+winrt-runtime==4.2.0
+winrt-Windows.Devices.Bluetooth.Advertisement==4!10.0.28000.2957
+winrt-Windows.Storage.Streams==4!10.0.28000.2957
