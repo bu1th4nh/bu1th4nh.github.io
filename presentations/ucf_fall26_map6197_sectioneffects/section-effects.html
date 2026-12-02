@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#010101">
+<title>Section Effects</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']],
+    macros: { R: '\\mathbb{R}', erank: '\\operatorname{erank}', polar: '\\operatorname{polar}' }
+  },
+  chtml: { scale: 1.0, matchFontHeight: false },
+  options: { enableMenu: false },
+  startup: {
+    pageReady: () => MathJax.startup.defaultPageReady().then(() => document.dispatchEvent(new Event('mathjax-ready')))
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+/* Design language: the site's deck system (bu1th4nh.github.io/presentations), after ndstudio.gov. */
+/* ── Type ─────────────────────────────────────────────── */
+@font-face{font-family:"NC Sans";font-weight:300;src:local("Helvetica Neue LT Pro 45 Light"),local("HelveticaNeueLTPro-Lt"),local("Helvetica Neue Light"),local("HelveticaNeue-Light")}
+@font-face{font-family:"NC Sans";font-weight:400;src:local("Helvetica Neue LT Pro 55 Roman"),local("HelveticaNeueLTPro-Roman"),local("HelveticaNeueLTPro-Rm"),local("Helvetica Neue"),local("HelveticaNeue")}
+@font-face{font-family:"NC Sans";font-weight:500;src:local("Helvetica Neue LT Pro 65 Medium"),local("HelveticaNeueLTPro-Md"),local("Helvetica Neue Medium"),local("HelveticaNeue-Medium")}
+@font-face{font-family:"NC Sans";font-weight:700;src:local("Helvetica Neue LT Pro 75 Bold"),local("HelveticaNeueLTPro-Bd"),local("Helvetica Neue Bold"),local("HelveticaNeue-Bold")}
+/* Free Helvetica clone for machines without Helvetica (GUST Font License; files and licence in fonts/) */
+@font-face{font-family:"TeX Gyre Heros";font-weight:400;font-style:normal;src:local("TeX Gyre Heros"),local("TeXGyreHeros-Regular"),url("fonts/texgyreheros-regular.woff2") format("woff2")}
+@font-face{font-family:"TeX Gyre Heros";font-weight:400;font-style:italic;src:local("TeX Gyre Heros Italic"),local("TeXGyreHeros-Italic"),url("fonts/texgyreheros-italic.woff2") format("woff2")}
+@font-face{font-family:"TeX Gyre Heros";font-weight:700;font-style:normal;src:local("TeX Gyre Heros Bold"),local("TeXGyreHeros-Bold"),url("fonts/texgyreheros-bold.woff2") format("woff2")}
+@font-face{font-family:"TeX Gyre Heros";font-weight:700;font-style:italic;src:local("TeX Gyre Heros Bold Italic"),local("TeXGyreHeros-BoldItalic"),url("fonts/texgyreheros-bolditalic.woff2") format("woff2")}
+
+/* ── Tokens ───────────────────────────────────────────── */
+/* Dark is the default theme; html.light swaps in the light tokens. Figures read these via layout(), so keep them plain colours. */
+:root{
+  --font:"Helvetica Neue LT Pro","NC Sans","Helvetica Neue",Helvetica,"TeX Gyre Heros",Arial,sans-serif;
+  --bg:#010101; --card:#0d0d0d; --white:#161616; --body:#d4d4d4;
+  --ink:#f2f2f2; --muted:#9b9b9b; --faint:#5e5e5e;
+  --rule:rgba(242,242,242,.14); --rule-strong:rgba(242,242,242,.3);
+  /* figure colors: Princess Colour Schemes, leahsmyth.github.io/Princess-Colour-Schemes */
+  --blue:#3B8BBD; --orange:#DA9740; --red:#E34B62;
+  --c0:#53B288; --c1:#A06BAF; --c2:#F8D562; --c3:#E387B8;
+  --c4:#65C5C8; --c5:#DFE46E; --c6:#E0B896; --c7:#A42384; --c8:#9C8CBD; --c9:#8AAC66;
+  --ease:cubic-bezier(.33,1,.68,1); --ease-cubic:cubic-bezier(.215,.61,.355,1);
+  --pad:72px;
+}
+:root.light{
+  --bg:#f2f2f2; --card:#fafafa; --white:#fff; --body:#2b2b2b;
+  --ink:#010101; --muted:#6b6b6b; --faint:#a3a3a3;
+  --rule:rgba(1,1,1,.12); --rule-strong:rgba(1,1,1,.28);
+  --blue:#286287; --orange:#DA9740; --red:#D7473A;
+  --c0:#378D68; --c1:#8550A0; --c2:#7C404A; --c3:#D2487A;
+  --c4:#16A39E; --c5:#758B42; --c6:#6C3B27; --c7:#A42384; --c8:#9C8CBD; --c9:#45767B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#010101;overflow:hidden}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit}
+
+/* ── Stage ────────────────────────────────────────────── */
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;
+  background:var(--bg);color:var(--ink);overflow:hidden;transform-origin:50% 50%;
+  font-size:22px;line-height:1.45;letter-spacing:-.01em;transition:background .6s var(--ease-cubic),color .6s var(--ease-cubic)}
+#stage.dark{background:#010101;color:#fff}
+
+/* chrome */
+.chrome{position:absolute;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:0 var(--pad);pointer-events:none}
+.chrome>*{pointer-events:auto}
+#top{top:0;height:92px;align-items:center;font-size:17px}
+#top .mark{grid-column:1/4;display:flex;align-items:center;gap:12px;font-weight:500;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+#top .mark svg{width:26px;height:26px}
+#top nav{grid-column:4/11;display:flex;gap:30px;white-space:nowrap}
+#top nav a{color:inherit;text-decoration:none;opacity:.42;cursor:pointer;transition:opacity .6s var(--ease-cubic)}
+#top nav a.on,#top nav a:hover{opacity:1}
+#top .meta{grid-column:11/13;justify-self:end;display:flex;gap:22px;align-items:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+#top .theme{width:34px;height:34px;border-radius:999px;border:1px solid var(--rule-strong);background:none;cursor:pointer;display:grid;place-items:center;padding:0;transition:background .2s,color .2s}
+#top .theme:hover{background:var(--ink);color:var(--bg)}
+#stage.dark #top .theme{border-color:rgba(255,255,255,.3)}
+#stage.dark #top .theme:hover{background:#fff;color:#010101}
+#top .theme .sun{display:block}#top .theme .moon{display:none}
+:root.light #top .theme .sun{display:none}:root.light #top .theme .moon{display:block}
+#top .meta .timer{color:var(--muted);cursor:pointer}
+#stage.dark #top .meta .timer{color:rgba(255,255,255,.55)}
+#top .meta .timer.over{color:var(--red)}
+#bottom{bottom:0;height:64px;align-items:center;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+#stage.dark #bottom{color:rgba(255,255,255,.5)}
+#bottom .l{grid-column:1/7}
+#bottom .r{grid-column:7/13;justify-self:end;display:flex;gap:18px;align-items:center}
+#bottom .r button{background:none;border:1px solid var(--rule-strong);border-radius:999px;width:38px;height:38px;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
+#stage.dark #bottom .r button{border-color:rgba(255,255,255,.3)}
+#bottom .r button:hover{background:var(--ink);color:var(--bg)}
+#stage.dark #bottom .r button:hover{background:#fff;color:#010101}
+#progress{position:absolute;left:0;bottom:0;height:3px;background:var(--ink);transition:width .6s var(--ease);z-index:21}
+#stage.dark #progress{background:#fff}
+
+/* ── Slides ───────────────────────────────────────────── */
+.slide{position:absolute;inset:0;padding:112px var(--pad) 84px;display:grid;grid-template-columns:repeat(12,1fr);
+  grid-template-rows:auto auto 1fr;column-gap:24px;align-content:start;opacity:0;visibility:hidden;
+  transition:opacity .5s var(--ease-cubic),visibility 0s linear .5s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .5s var(--ease-cubic),visibility 0s}
+.slide.dark{color:#fff}
+.notes{display:none}
+.static *,.static *::before,.static *::after{transition:none!important;animation:none!important}
+
+.kicker{grid-column:1/13;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;gap:18px;align-items:baseline;margin-bottom:18px}
+.dark .kicker{color:rgba(255,255,255,.55)}
+.kicker b{font-weight:500;color:var(--ink)}
+.dark .kicker b{color:#fff}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.035em;text-wrap:balance}
+h2.title{grid-column:1/13;font-size:70px;line-height:1.02;margin-bottom:40px}
+.mask{display:block;overflow:hidden;padding-bottom:.2em;margin-bottom:-.2em}
+.mask>span{display:block;transform:translateY(110%);transition:transform .9s var(--ease)}
+.slide.active .mask>span{transform:none;transition-delay:.08s}
+
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease-cubic),transform .8s var(--ease)}
+.slide.active .rv{opacity:1;transform:none;transition-delay:calc(.18s + var(--i,0) * 70ms)}
+.frag{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-cubic),transform .6s var(--ease)}
+.frag.on{opacity:1;transform:none}
+
+.lede{font-size:30px;line-height:1.28;letter-spacing:-.02em;margin:0 0 26px;text-wrap:pretty}
+.body p{margin:0 0 16px;text-wrap:pretty}
+.small{font-size:17px;line-height:1.45;color:var(--muted)}
+.dark .small{color:rgba(255,255,255,.6)}
+.label{font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:8px}
+.rule{border-top:1px solid var(--rule)}
+.dark .rule{border-color:rgba(255,255,255,.18)}
+a.ext{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+a.ext::after{content:" ↗"}
+.refs{list-style:none;margin:0;padding:0}
+.refs li{margin:0 0 4px}
+.refs a.ext{border-bottom-color:rgba(255,255,255,.35)}
+.refs a.ext:hover{border-bottom-color:currentColor}
+.mono{font-variant-numeric:tabular-nums}
+b,strong{font-weight:500;color:var(--ink)}
+.dark b{color:#fff}
+
+.c1-5{grid-column:1/6}.c1-6{grid-column:1/7}.c1-7{grid-column:1/8}.c1-8{grid-column:1/9}.c1-12{grid-column:1/13}
+.c6-12{grid-column:6/13}.c7-12{grid-column:7/13}.c8-12{grid-column:8/13}.c9-12{grid-column:9/13}.c5-12{grid-column:5/13}
+.row3{grid-row:3;min-height:0}
+.stack{display:flex;flex-direction:column;min-height:0}
+
+/* math blocks */
+.eq{font-size:25px;margin:6px 0 18px}
+.eq mjx-container[display="true"]{margin:.35em 0 !important;text-align:left !important}
+mjx-container{color:inherit}
+.box{background:var(--card);border:1px solid var(--rule);padding:22px 26px;margin-bottom:18px}
+.box .label{margin-bottom:4px}
+.box p{margin:0}
+
+/* figures: Plotly charts drawn by layout() in the current theme; they fill their grid cell */
+.fig{margin:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.fig .frame{position:relative;flex:1;min-height:220px;background:var(--card);border:1px solid var(--rule)}
+.dark .fig .frame{background:transparent;border-color:rgba(255,255,255,.14)}
+.fig .plot{position:absolute;inset:10px}
+.fig figcaption{font-size:15px;line-height:1.4;color:var(--muted)}
+.tagline{position:absolute;right:16px;top:12px;font-size:13px;color:var(--faint);pointer-events:none;z-index:2}
+
+/* tables, cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.cards.two{grid-template-columns:repeat(2,1fr)}
+.card{border-top:2px solid var(--ink);padding-top:18px}
+.card h3{margin:0 0 10px;font-size:26px;font-weight:500;letter-spacing:-.02em}
+.card p{margin:0;font-size:19px;line-height:1.42;color:var(--body)}
+.dark .card{border-color:#fff}.dark .card p{color:rgba(255,255,255,.75)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:14px 24px;font-size:20px;line-height:1.4;margin:0}
+.kv dt{color:var(--muted);text-transform:uppercase;font-size:14px;letter-spacing:.05em;padding-top:5px}
+.kv dd{margin:0;color:var(--body)}
+.big-num{font-size:120px;line-height:.9;font-weight:500;letter-spacing:-.05em}
+.neg{color:var(--red)!important}
+.ptab{width:100%;border-collapse:collapse;font-size:21px;margin-bottom:22px}
+.ptab th,.ptab td{padding:11px 6px;border-top:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+.ptab th{font-weight:400;color:var(--muted);font-size:13px;line-height:1.2;text-transform:uppercase;letter-spacing:.04em;vertical-align:bottom;border-top:0}
+.ptab td{color:var(--ink)}
+.ptab td:first-child,.ptab th:first-child{text-align:left}
+.ptab td:first-child{color:var(--muted);font-size:17px}
+.ptab.xl{font-size:26px}
+.ptab.xl td{padding:16px 8px}
+.ptab.xl th{font-size:14px}
+.ptab.xl td:first-child{font-size:20px}
+.pcount{display:flex;align-items:flex-end;gap:14px;color:var(--muted)}
+.pcount div{display:flex;flex-direction:column}
+.pcount b{font-size:44px;font-weight:500;letter-spacing:-.03em;color:var(--ink);line-height:1}
+.pcount span{font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.pcount i{font-style:normal;font-size:26px;padding-bottom:22px}
+
+/* numbered steps */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{position:relative;padding:12px 0 12px 54px;border-top:1px solid var(--rule)}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);position:absolute;left:0;top:16px;font-size:14px;color:var(--muted);letter-spacing:.04em}
+.steps p{margin:0;font-size:20px;line-height:1.42;color:var(--body)}
+.steps p.small{font-size:16px;color:var(--muted);margin-top:4px}
+.steps .label{color:var(--ink)}
+.pipe{display:flex;align-items:flex-start;margin:6px 0 30px}
+.pn{display:flex;flex-direction:column;align-items:stretch;flex:none}
+.pl{height:18px;margin-bottom:10px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap}
+.pb,.pv{height:56px;display:flex;align-items:center;font-size:21px;color:var(--ink);white-space:nowrap}
+.pb{border:1.5px solid var(--ink);padding:0 18px;justify-content:center}
+.pu{align-self:stretch;margin-top:12px;padding-top:8px;border-top:3px solid var(--blue);font-size:14px;color:var(--blue);white-space:nowrap}
+.pa{position:relative;flex:1 1 40px;min-width:28px;height:56px;margin:28px 12px 0}
+.pa::before{content:"";position:absolute;left:0;right:1px;top:50%;border-top:1.5px solid var(--ink)}
+.pa::after{content:"";position:absolute;right:1px;top:50%;width:9px;height:9px;border-top:1.5px solid var(--ink);border-right:1.5px solid var(--ink);transform:translateY(-50%) rotate(45deg);transform-origin:center}
+.yread{display:inline-block;font-size:15px;line-height:1.3;color:var(--ink);border:1px solid var(--rule-strong);border-radius:999px;padding:3px 12px;margin-right:10px;white-space:nowrap;vertical-align:1px}
+.nota{display:grid;grid-template-columns:auto 1fr;column-gap:22px;font-size:19px;line-height:1.3;color:var(--body)}
+.nota>span{padding:8px 0;border-top:1px solid var(--rule)}
+.nota>span:nth-child(odd){color:var(--ink);white-space:nowrap}
+.takeaway{grid-column:1/-1;align-self:end;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--rule);font-size:23px;line-height:1.35;color:var(--ink)}
+.takeaway .label{margin-right:14px}
+.stack .takeaway{align-self:stretch}
+
+/* roomier type on text-led slides */
+.lg .steps li{padding:16px 0 16px 58px}
+.lg .steps li::before{top:21px}
+.lg .steps p{font-size:23px}
+.lg .steps p.small{font-size:18px}
+.lg .kv{font-size:22px}
+.lg .card h3{font-size:32px}
+.lg .card p{font-size:22px}
+[data-id="questions"] .card h3{font-size:40px;line-height:1.15}
+[data-id="questions"] .card p{font-size:26px;line-height:1.38}
+[data-id="questions"] .card .label{font-size:15px}
+.lg .nota{font-size:21px}
+
+/* overlays (not scaled) */
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(1,1,1,.94);color:#fff;font:16px/1.5 var(--font);padding:18px 28px;z-index:50;transform:translateY(100%);transition:transform .45s var(--ease)}
+#notes.on{transform:none}
+#notes .h{display:flex;justify-content:space-between;color:rgba(255,255,255,.55);text-transform:uppercase;font-size:12px;letter-spacing:.06em;margin-bottom:8px}
+/* teleprompter (?prompter, opened with P): the script of the current slide in large type; the cue of the current click is lit */
+#prompter{display:none}
+:root.prompter body>:not(#prompter):not(#help){display:none!important}
+:root.prompter #prompter{display:flex;flex-direction:column;position:fixed;inset:0;background:var(--bg);font-family:var(--font)}
+#prompter .h{display:flex;gap:32px;justify-content:space-between;padding:14px 40px;font-size:20px;color:var(--muted);border-bottom:1px solid var(--rule)}
+#prompter .h #pr-next{flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pr-body{flex:1;overflow:auto;padding:40vh 7vw;font-size:46px;line-height:1.45;color:var(--muted)}
+#pr-body [data-s].past{color:var(--faint)}
+#pr-body [data-s].now{color:var(--ink)}
+#help{position:fixed;inset:0;display:none;place-items:center;background:rgba(1,1,1,.55);z-index:60}
+#help.on{display:grid}
+#help .p{background:#fafafa;color:#010101;font:16px/1.6 var(--font);padding:28px 34px;min-width:420px}
+#help h4{margin:0 0 12px;font-weight:500;font-size:22px;letter-spacing:-.02em}
+#help kbd{display:inline-block;min-width:28px;text-align:center;border:1px solid rgba(1,1,1,.25);border-radius:4px;padding:0 6px;margin-right:10px;font:13px/22px var(--font)}
+
+/* ── Princess mode: hidden, toggled by typing 7777; maximal pink + serif type, layered over the tokens above ── */
+:root.princess{
+  --font:"Cormorant Garamond",Garamond,Georgia,serif; --script:"Great Vibes",cursive;
+  --bg:#3d0a3b; --card:#52104d; --white:#5e1458; --body:#fff3fa;
+  --ink:#ffffff; --muted:#ffcbe7; --faint:#d98fc2;
+  --rule:rgba(255,170,216,.25); --rule-strong:rgba(255,170,216,.55);
+  --gold:#ffd166; --rose:#ff4fb2; --lav:#c77dff;
+  --glow:radial-gradient(1000px 700px at 100% 0%,rgba(255,79,178,.3),transparent 65%),
+    radial-gradient(900px 700px at 0% 100%,rgba(199,125,255,.28),transparent 65%);
+  --star:#ffc2e6; --star-op:.75;
+  --title-grad:linear-gradient(100deg,#ffd1ec 0%,#ff6ec7 45%,#ffd166 100%);
+  --fig-bg:#3d0a3b; --fig-blend:screen;
+}
+:root.princess.light{
+  --bg:#ffd9ee; --card:#ffeef8; --white:#fff6fb; --body:#3a0a35;
+  --ink:#2a0526; --muted:#8c1763; --faint:#c0558f;
+  --rule:rgba(176,48,127,.25); --rule-strong:rgba(176,48,127,.5);
+  --gold:#d99a00; --rose:#ff2d95; --lav:#9d4edd;
+  --glow:radial-gradient(1000px 700px at 100% 0%,rgba(255,45,149,.2),transparent 65%),
+    radial-gradient(900px 700px at 0% 100%,rgba(157,78,221,.16),transparent 65%);
+  --star:#ff2d95; --star-op:.55;
+  --title-grad:linear-gradient(100deg,#ff2d95 0%,#c2187f 45%,#9d4edd 100%);
+  --fig-bg:#ffeef8; --fig-blend:multiply;
+}
+:root.princess,:root.princess body{background:#3d0a3b}
+/* Cormorant: small x-height and thin strokes, so scale to a sans-like x-height, one weight heavier, lining figures; MathJax keeps its metrics */
+:root.princess body{font-weight:500;font-size-adjust:ex-height .5;font-feature-settings:"lnum" 1}
+:root.princess mjx-container{font-size-adjust:none}
+:root.princess h1,:root.princess h2,:root.princess h3,:root.princess strong,:root.princess .kicker b,:root.princess .nclist .tag,:root.princess .big-num,:root.princess .pcount b,:root.princess .dname{font-weight:600!important}
+:root.princess b{font-weight:700!important}
+:root.princess h2.title{font-size:64px;line-height:1.08}
+:root.princess .slide[data-id="title"] h1{line-height:1.06!important}
+:root.princess h1.qs{font-family:var(--script);font-weight:400!important;font-size-adjust:none;letter-spacing:0;font-size:190px!important;line-height:1.05!important;margin-top:40px!important}
+:root.princess h1.qs .mask{padding:.18em 0 .25em .12em;margin:-.18em 0 0 -.12em}
+.pr-only{display:none}
+:root.princess .pr-only{display:inline}
+
+/* stage: polka dots + glows; the always-dark slides become a hot-pink-to-violet gradient */
+:root.princess #stage{background:var(--glow),var(--bg)}
+:root.princess #stage.dark{background:radial-gradient(900px 600px at 100% 0%,rgba(255,209,102,.2),transparent 65%),
+  radial-gradient(900px 700px at 0% 100%,rgba(199,125,255,.55),transparent 65%),
+  linear-gradient(135deg,#c2187f 0%,#8e1a8a 55%,#5b1a9a 100%);--star:#fff;--star-op:.85}
+/* sparkle-and-heart field, kept out of the header/footer bands and faded toward the centre */
+:root.princess #stage::before{content:"";position:absolute;inset:96px 0 68px;pointer-events:none;opacity:var(--star-op);background-color:var(--star);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cg fill='%23000'%3E%3Cpath d='M38 300l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'/%3E%3Cpath d='M520 70l1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5z'/%3E%3Cpath d='M330 520l2.5 8 8 2.5-8 2.5-2.5 8-2.5-8-8-2.5 8-2.5z'/%3E%3Ccircle cx='210' cy='140' r='1.4'/%3E%3Ccircle cx='440' cy='260' r='1.1'/%3E%3Ccircle cx='120' cy='470' r='1.2'/%3E%3Ccircle cx='560' cy='420' r='1'/%3E%3Ccircle cx='290' cy='30' r='1.2'/%3E%3Ccircle cx='20' cy='90' r='1'/%3E%3Ccircle cx='400' cy='380' r='.9'/%3E%3Cpath d='M150 214l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3Cpath d='M470 134l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3Cpath d='M250 384l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3Cpath d='M560 544l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3Cpath d='M80 544l2.2 6.8 6.8 2.2-6.8 2.2-2.2 6.8-2.2-6.8-6.8-2.2 6.8-2.2z'/%3E%3C/g%3E%3C/svg%3E") 0 0/420px 420px repeat,radial-gradient(ellipse 72% 70% at 50% 50%,transparent 42%,#000 92%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+
+/* candy gradient titles */
+:root.princess h2.title .mask>span,:root.princess .big-num{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(255,79,178,.35))}
+:root.princess .slide.dark h1{text-shadow:0 0 28px rgba(255,79,178,.85),0 3px 0 #c2187f}
+
+/* chrome */
+:root.princess #top .mark{color:var(--rose);font-weight:600}
+:root.princess #top nav a{opacity:.75}
+:root.princess #top nav a.on,:root.princess #top nav a:hover{opacity:1}
+:root.princess #stage.dark #bottom,:root.princess #stage.dark #top .meta .timer{color:rgba(255,255,255,.85)}
+:root.princess .dark .kicker,:root.princess .dark .small,:root.princess .dark .player{color:rgba(255,255,255,.85)}
+:root.princess .slide.dark .label{color:rgba(255,255,255,.85)!important}
+:root.princess #stage.dark #top .mark{color:#fff}
+:root.princess #top nav a.on{background:linear-gradient(90deg,var(--rose),var(--lav)) 0 100%/100% 3px no-repeat;padding-bottom:3px;color:var(--rose)}
+:root.princess #stage.dark #top nav a.on{color:#fff}
+:root.princess #stage #progress{height:6px;background:linear-gradient(90deg,#ff4fb2,#c77dff,#ffd166)}
+:root.princess #stage #top .theme:hover,:root.princess #stage #bottom .r button:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+
+/* hearts and pills */
+:root.princess .kicker::before{content:"";width:20px;height:20px;align-self:center;background:var(--rose);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M3 20L2 8l6 5 5-9 5 9 6-5-1 12z'/%3E%3Crect x='3' y='21.5' width='20' height='2.6' rx='1'/%3E%3Ccircle cx='13' cy='3' r='2.1'/%3E%3Ccircle cx='2' cy='6.8' r='1.8'/%3E%3Ccircle cx='24' cy='6.8' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M3 20L2 8l6 5 5-9 5 9 6-5-1 12z'/%3E%3Crect x='3' y='21.5' width='20' height='2.6' rx='1'/%3E%3Ccircle cx='13' cy='3' r='2.1'/%3E%3Ccircle cx='2' cy='6.8' r='1.8'/%3E%3Ccircle cx='24' cy='6.8' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat}
+:root.princess .kicker b{color:var(--rose)}
+:root.princess .dark .kicker b{color:#fff}
+:root.princess .dark .kicker::before{background:#fff}
+:root.princess .card{border-top-width:4px;border-image:linear-gradient(90deg,var(--rose),var(--lav),var(--gold)) 1}
+:root.princess .card .label::before{content:"";display:inline-block;width:16px;height:16px;margin-right:7px;vertical-align:-2px;background:var(--rose);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M3 20L2 8l6 5 5-9 5 9 6-5-1 12z'/%3E%3Crect x='3' y='21.5' width='20' height='2.6' rx='1'/%3E%3Ccircle cx='13' cy='3' r='2.1'/%3E%3Ccircle cx='2' cy='6.8' r='1.8'/%3E%3Ccircle cx='24' cy='6.8' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M3 20L2 8l6 5 5-9 5 9 6-5-1 12z'/%3E%3Crect x='3' y='21.5' width='20' height='2.6' rx='1'/%3E%3Ccircle cx='13' cy='3' r='2.1'/%3E%3Ccircle cx='2' cy='6.8' r='1.8'/%3E%3Ccircle cx='24' cy='6.8' r='1.8'/%3E%3C/svg%3E") center/contain no-repeat}
+:root.princess .steps li::before{background:var(--rose);color:#fff;border-radius:999px;padding:1px 8px;top:14px;font-weight:700}
+:root.princess .lg .steps li::before{top:21px}
+:root.princess .nclist .tag,:root.princess .pcount b{color:var(--rose)}
+:root.princess .pcount div:last-child b{color:var(--red)}
+
+/* rounded, glowing frames; paper figures blend into the page */
+:root.princess .slide:not(.dark) .viz .frame,:root.princess .box,:root.princess .figstack{border-radius:22px;overflow:hidden;border:2px solid var(--rose)!important;box-shadow:0 0 0 6px rgba(255,79,178,.16),0 18px 50px rgba(255,79,178,.28)}
+:root.princess .figstack img{mix-blend-mode:var(--fig-blend)}
+
+/* controls in hot pink */
+:root.princess .player .pp{background:var(--rose);border-color:var(--rose);color:#fff}
+:root.princess .player .spd button.on,:root.princess .player .tg.on,:root.princess .tabs button.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+:root.princess .tabs button.on span{color:#fff}
+:root.princess .player input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--rose) var(--fill,0%),var(--rule-strong) var(--fill,0%))}
+:root.princess .player input[type=range]::-webkit-slider-thumb{background:var(--rose)}
+
+/* overlays */
+:root.princess #notes{background:rgba(61,10,59,.96)}
+:root.princess #help{background:rgba(61,10,59,.55)}
+:root.princess #help .p{background:#fff0f8;color:#4a0a42;border-top:6px solid #ff4fb2;border-radius:18px}
+:root.princess .fig .frame{border-radius:22px;overflow:hidden;border:2px solid var(--rose)!important;box-shadow:0 0 0 6px rgba(255,79,178,.16),0 18px 50px rgba(255,79,178,.28)}
+/* ── Touch devices (online copy): bigger targets on the scaled stage, no sticky hover, drag-safe figures ── */
+.tbtn,.touch-only,.rotate-hint{display:none}
+.touch .tbtn{display:inline-grid;place-items:center;height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rule-strong);background:none;color:inherit;font-size:16px;cursor:pointer}
+#stage.dark .tbtn{border-color:rgba(255,255,255,.3)}
+.touch .tbtn svg{width:16px;height:16px}
+.touch .touch-only{display:block}
+.touch #top .meta .timer{display:none}
+.touch #top .meta{gap:12px}
+/* keyboard shortcuts mean nothing on a tablet */
+.touch #bottom .r>span{display:none}
+.touch #top .meta .count{padding:10px 4px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.touch #top .theme{width:44px;height:44px}
+.touch #bottom .r button{width:56px;height:56px}
+.touch .player .pp,.touch .player .rs{height:52px;min-width:52px}
+.touch .player .spd button{height:50px;padding:0 15px}
+.touch .player input[type=range]{height:44px}
+.touch .player input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-12px}
+.touch .tabs button{padding:12px 18px}
+.touch .toggles .tg{height:44px}
+.touch button,.touch a{touch-action:manipulation}
+.touch input[type=range],.touch canvas[style*="grab"]{touch-action:none}
+.touch #top .theme:hover,.touch #bottom .r button:hover{background:none!important;color:inherit!important}
+.touch .player .pp:hover{opacity:1}
+.touch .player .rs:hover,.touch .player .tg:hover{border-color:var(--rule-strong)}
+@media (orientation: portrait){
+  .touch .rotate-hint{display:flex;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;gap:14px;align-items:center;
+    padding:10px 18px;border-radius:999px;background:rgba(1,1,1,.88);color:#fff;font:15px/1.3 var(--font);white-space:nowrap}
+  .touch .rotate-hint.gone{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  #stage *,#stage *::before,#stage *::after{transition-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<header class="chrome" id="top">
+  <div class="mark" data-go="0">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5H21M5 13H21M5 21H21M5 5V21M13 5V21M21 5V21"/><circle cx="5" cy="5" r="1.7" fill="currentColor"/><circle cx="13" cy="5" r="1.7" fill="currentColor"/><circle cx="21" cy="5" r="1.7" fill="currentColor"/><circle cx="5" cy="13" r="1.7" fill="currentColor"/><circle cx="13" cy="13" r="1.7" fill="currentColor"/><circle cx="21" cy="13" r="1.7" fill="currentColor"/><circle cx="5" cy="21" r="1.7" fill="currentColor"/><circle cx="13" cy="21" r="1.7" fill="currentColor"/><circle cx="21" cy="21" r="1.7" fill="currentColor"/></svg>
+    Section effects
+  </div>
+  <nav>
+    <a data-sec="motivation">Motivation</a>
+    <a data-sec="method">Method</a>
+    <a data-sec="results">Results</a>
+    <a data-sec="takeaways">Takeaways</a>
+    <a data-sec="appendix">Appendix</a>
+  </nav>
+  <div class="meta"><button class="tbtn" id="t-notes" aria-label="Speaker notes">Notes</button><button class="tbtn" id="t-help" aria-label="Help">?</button><button class="tbtn" id="t-fs" aria-label="Full screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4"/></svg></button><button class="theme" id="theme" aria-label="Toggle light/dark mode" title="Light / dark (D)"><svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg></button><span class="timer" title="Click or press T to reset">00:00 / 15:00</span><span class="count">01 / 12</span></div>
+</header>
+
+<!-- ═════════════ 01 TITLE ═════════════ -->
+<section class="slide dark" data-id="title" data-sec="motivation">
+  <div class="kicker rv"><b>MAP 6197</b><span>Mathematical Introduction to Deep Learning</span><span>Final project</span></div>
+  <div class="c1-7 row3 stack" style="justify-content:space-between;padding-bottom:20px">
+    <h1 style="font-size:84px;line-height:.98;margin-top:40px"><span class="mask"><span>Why multi-section spatial models cluster by section, not by tissue.</span></span></h1>
+    <div>
+      <p class="rv" style="--i:2;font-size:26px;line-height:1.3;margin:0 0 40px;letter-spacing:-.02em">In this project, the problem is representation learning that produces a decision: the embedding of every spot is clustered, and each cluster is read as a tissue domain.</p>
+      <div class="rule rv" style="--i:4;padding-top:18px;display:flex;justify-content:space-between">
+        <span class="small">Presented by Tien-Thanh Bui &nbsp;·&nbsp; University of Central Florida &nbsp;·&nbsp; Fall 2026</span>
+        <span class="small">Press <b>→</b> to begin &nbsp;·&nbsp; <b>?</b> for controls</span>
+      </div>
+    </div>
+  </div>
+  <figure class="c8-12 row3 rv" style="--i:1;margin:0;align-self:center">
+    <svg viewBox="0 0 600 520" width="100%" font-family="inherit">
+      <defs>
+        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="5.2" fill="#fff"/></pattern>
+        <mask id="dotmask"><rect width="600" height="520" fill="url(#dots)"/></mask>
+      </defs>
+      <g fill="currentColor" font-size="19" opacity=".8"><text x="0" y="22">Expected: colour = tissue domain</text><text x="0" y="292">Obtained: colour = section</text></g>
+      <g mask="url(#dotmask)">
+        <g transform="translate(0,40)"><rect width="96" height="192" style="fill:var(--c0)"/><rect x="96" width="96" height="192" style="fill:var(--c1)"/><rect x="192" width="80" height="192" style="fill:var(--c4)"/></g>
+        <g transform="translate(320,40)"><rect width="96" height="192" style="fill:var(--c0)"/><rect x="96" width="96" height="192" style="fill:var(--c1)"/><rect x="192" width="80" height="192" style="fill:var(--c4)"/></g>
+        <g transform="translate(0,310)"><rect width="272" height="192" style="fill:var(--c3)"/></g>
+        <g transform="translate(320,310)"><rect width="272" height="192" style="fill:var(--c2)"/></g>
+      </g>
+      <g fill="currentColor" font-size="15" opacity=".6"><text x="0" y="252">section 1</text><text x="320" y="252">section 2</text><text x="0" y="520">section 1</text><text x="320" y="520">section 2</text></g>
+    </svg>
+  </figure>
+  <aside class="notes"><span data-s="0">Hello everyone, I am Thanh, today I will present on applying what I learned from this course to my research project, in particular, representation learning that produces a decision. Let's start with telling what I am doing in English.</span><br><br>(≈0:20)</aside>
+</section>
+
+<!-- ═════════════ 02 SETTING ═════════════ -->
+<section class="slide lg" data-id="setup" data-sec="motivation">
+  <div class="kicker rv"><b>01</b><span>Motivation</span></div>
+  <h2 class="title"><span class="mask"><span>From a matrix to biological regions</span></span></h2>
+  <div class="c1-12 row3 body">
+    <figure class="rv" style="--i:1;margin:0 0 26px"><svg viewBox="0 0 1776 382" width="100%" font-family="inherit"><defs><marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/></marker><marker id="aho" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--orange)" stroke-width="1.5"/></marker></defs><g class="frag" data-f="1"><text x="0" y="20" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">SPOTS OF EVERY SECTION</text><g style="stroke:var(--muted)" stroke-width="1.3" fill="none"><path d="M40 40H246"/><path d="M238 34L246 40L238 46"/><path d="M26 56V298"/><path d="M20 290L26 298L32 290"/></g><text x="254" y="45" font-size="16" style="fill:var(--muted)">features</text><text transform="translate(17 177) rotate(-90)" font-size="16" text-anchor="middle" style="fill:var(--muted)">spots</text><g><rect x="40" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.37"/><rect x="56" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.24"/><rect x="72" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.63"/><rect x="88" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.18"/><rect x="104" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.54"/><rect x="120" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.41"/><rect x="150" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="166" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.52"/><rect x="182" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.15"/><rect x="198" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.46"/><rect x="214" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="230" y="56" width="13" height="13" style="fill:var(--ink)" opacity="0.19"/><rect x="40" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.45"/><rect x="56" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.76"/><rect x="72" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.22"/><rect x="88" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.29"/><rect x="104" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.61"/><rect x="120" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.86"/><rect x="150" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.57"/><rect x="166" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.43"/><rect x="182" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.88"/><rect x="198" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.16"/><rect x="214" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.79"/><rect x="230" y="72" width="13" height="13" style="fill:var(--ink)" opacity="0.35"/><rect x="40" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.23"/><rect x="56" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.21"/><rect x="72" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.36"/><rect x="88" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.76"/><rect x="104" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.26"/><rect x="120" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.57"/><rect x="150" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.62"/><rect x="166" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.41"/><rect x="182" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.55"/><rect x="198" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="214" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="230" y="88" width="13" height="13" style="fill:var(--ink)" opacity="0.28"/><rect x="40" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.65"/><rect x="56" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.45"/><rect x="72" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.37"/><rect x="88" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.58"/><rect x="104" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.47"/><rect x="120" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.35"/><rect x="150" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.74"/><rect x="166" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.67"/><rect x="182" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.31"/><rect x="198" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.57"/><rect x="214" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.53"/><rect x="230" y="104" width="13" height="13" style="fill:var(--ink)" opacity="0.8"/><rect x="40" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.69"/><rect x="56" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.34"/><rect x="72" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.88"/><rect x="88" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.21"/><rect x="104" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.45"/><rect x="120" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.71"/><rect x="150" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.24"/><rect x="166" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.5"/><rect x="182" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.15"/><rect x="198" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.64"/><rect x="214" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.72"/><rect x="230" y="120" width="13" height="13" style="fill:var(--ink)" opacity="0.57"/><rect x="40" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.8"/><rect x="56" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.36"/><rect x="72" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.66"/><rect x="88" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.58"/><rect x="104" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.57"/><rect x="120" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.48"/><rect x="150" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.78"/><rect x="166" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.86"/><rect x="182" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.49"/><rect x="198" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.64"/><rect x="214" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="230" y="136" width="13" height="13" style="fill:var(--ink)" opacity="0.67"/><rect x="40" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.62"/><rect x="56" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.89"/><rect x="72" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.76"/><rect x="88" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.34"/><rect x="104" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.42"/><rect x="120" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.64"/><rect x="150" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.14"/><rect x="166" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.48"/><rect x="182" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.25"/><rect x="198" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.21"/><rect x="214" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="230" y="206" width="13" height="13" style="fill:var(--ink)" opacity="0.72"/><rect x="40" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.22"/><rect x="56" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.31"/><rect x="72" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.42"/><rect x="88" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.8"/><rect x="104" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.18"/><rect x="120" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.47"/><rect x="150" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.55"/><rect x="166" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.81"/><rect x="182" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.76"/><rect x="198" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.79"/><rect x="214" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.34"/><rect x="230" y="222" width="13" height="13" style="fill:var(--ink)" opacity="0.44"/><rect x="40" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.4"/><rect x="56" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.81"/><rect x="72" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.87"/><rect x="88" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.24"/><rect x="104" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.26"/><rect x="120" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.3"/><rect x="150" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.3"/><rect x="166" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.5"/><rect x="182" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.58"/><rect x="198" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.32"/><rect x="214" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.12"/><rect x="230" y="238" width="13" height="13" style="fill:var(--ink)" opacity="0.45"/><rect x="40" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.41"/><rect x="56" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.56"/><rect x="72" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.86"/><rect x="88" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.66"/><rect x="104" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.52"/><rect x="120" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.6"/><rect x="150" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.65"/><rect x="166" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.16"/><rect x="182" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.82"/><rect x="198" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.73"/><rect x="214" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.8"/><rect x="230" y="254" width="13" height="13" style="fill:var(--ink)" opacity="0.74"/><rect x="40" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.43"/><rect x="56" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.43"/><rect x="72" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.2"/><rect x="88" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.61"/><rect x="104" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="120" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.17"/><rect x="150" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.28"/><rect x="166" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.25"/><rect x="182" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.39"/><rect x="198" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.16"/><rect x="214" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.12"/><rect x="230" y="270" width="13" height="13" style="fill:var(--ink)" opacity="0.24"/><rect x="40" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.2"/><rect x="56" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.4"/><rect x="72" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.14"/><rect x="88" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.8"/><rect x="104" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.6"/><rect x="120" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.24"/><rect x="150" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.32"/><rect x="166" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.39"/><rect x="182" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.4"/><rect x="198" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.22"/><rect x="214" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.78"/><rect x="230" y="286" width="13" height="13" style="fill:var(--ink)" opacity="0.89"/></g><rect x="36" y="101" width="211" height="19" fill="none" style="stroke:var(--red)" stroke-width="2.5"/><g font-size="16" style="fill:var(--muted)"><text x="258" y="110">section 1</text><text x="258" y="260">section 2</text></g><foreignObject x="26" y="306" width="124" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;line-height:30px;color:var(--muted);text-align:center;white-space:nowrap">\(X^{(1)}\) RNA</div></foreignObject><foreignObject x="136" y="306" width="124" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;line-height:30px;color:var(--muted);text-align:center;white-space:nowrap">\(X^{(2)}\) second</div></foreignObject></g><g class="frag" data-f="2"><g style="stroke:var(--ink)" stroke-width="1.5" fill="none"><path d="M346 104.0C400 104.0 398 164 452 164"/><path d="M346 254.0C400 254.0 398 188 452 188"/></g><text x="452" y="136" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">MODEL</text><rect x="452" y="148" width="300" height="56" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="452" y="150" width="300" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:22px;line-height:52px;color:var(--ink);text-align:center;white-space:nowrap">\(K\) graph layers</div></foreignObject><path d="M452 218H752" style="stroke:var(--blue)" stroke-width="3"/><text x="602.0" y="240" font-size="16" text-anchor="middle" style="fill:var(--blue)">mixes each spot with its neighbours</text><text x="557" y="20" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">GRAPH</text><g><rect x="557.6" y="30.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="562.6" y="30.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="572.6" y="30.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="557.6" y="35.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="562.6" y="35.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="567.6" y="35.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="577.6" y="35.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="562.6" y="40.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="567.6" y="40.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="572.6" y="40.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="582.6" y="40.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="557.6" y="45.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="567.6" y="45.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="572.6" y="45.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="577.6" y="45.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="587.6" y="45.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="562.6" y="50.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="572.6" y="50.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="577.6" y="50.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="582.6" y="50.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="592.6" y="50.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="567.6" y="55.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="577.6" y="55.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="582.6" y="55.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="587.6" y="55.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="597.6" y="55.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="572.6" y="60.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="582.6" y="60.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="587.6" y="60.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="592.6" y="60.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="577.6" y="65.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="587.6" y="65.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="592.6" y="65.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="597.6" y="65.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="582.6" y="70.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="592.6" y="70.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="597.6" y="70.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="602.6" y="75.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="607.6" y="75.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="617.6" y="75.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="602.6" y="80.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="607.6" y="80.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="612.6" y="80.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="622.6" y="80.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="607.6" y="85.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="612.6" y="85.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="617.6" y="85.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="627.6" y="85.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="602.6" y="90.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="612.6" y="90.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="617.6" y="90.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="622.6" y="90.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="632.6" y="90.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="607.6" y="95.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="617.6" y="95.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="622.6" y="95.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="627.6" y="95.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="637.6" y="95.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="612.6" y="100.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="622.6" y="100.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="627.6" y="100.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="632.6" y="100.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="642.6" y="100.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="617.6" y="105.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="627.6" y="105.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="632.6" y="105.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="637.6" y="105.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="622.6" y="110.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="632.6" y="110.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="637.6" y="110.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="642.6" y="110.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="627.6" y="115.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="637.6" y="115.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/><rect x="642.6" y="115.6" width="3.8" height="3.8" style="fill:var(--ink)" opacity=".85"/></g><rect x="557" y="30" width="90" height="90" fill="none" style="stroke:var(--muted)" stroke-width="1.2"/><path d="M602 30V120M557 75H647" style="stroke:var(--muted)" stroke-width=".8" stroke-dasharray="3 3"/><text x="624.5" y="58.5" font-size="16" text-anchor="middle" style="fill:var(--muted)">0</text><text x="579.5" y="103.5" font-size="16" text-anchor="middle" style="fill:var(--muted)">0</text><path d="M602 120V148" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="661" y="36" width="260" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:19px;line-height:34px;color:var(--ink);text-align:left;white-space:nowrap">\(\hat A=\mathrm{diag}(\hat A_1,\hat A_2)\)</div></foreignObject><foreignObject x="661" y="74" width="340" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:15px;line-height:24px;color:var(--muted);text-align:left;white-space:nowrap">4 nearest spots, same section, from \((x,y)\)</div></foreignObject></g><g class="frag" data-f="3"><g style="stroke:var(--ink)" stroke-width="1.5" fill="none"><path d="M752 176H826" marker-end="url(#ah)"/></g><text x="918" y="136" text-anchor="middle" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">EMBEDDING</text><foreignObject x="833" y="150" width="170" height="52"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:24px;line-height:52px;color:var(--ink);text-align:center;white-space:nowrap">\(Z\in\R^{N\times 32}\)</div></foreignObject><text x="918" y="240" font-size="16" text-anchor="middle" style="fill:var(--muted)">all sections, stacked</text></g><g class="frag" data-f="4"><g style="stroke:var(--ink)" stroke-width="1.5" fill="none"><path d="M1010 176H1070"/><path d="M1290 164C1332 164 1336 115.5 1376 115.5" marker-end="url(#ah)"/><path d="M1290 188C1332 188 1336 265.5 1376 265.5" marker-end="url(#ah)"/></g><text x="1070" y="136" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">CLUSTERING</text><rect x="1070" y="148" width="220" height="56" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><text x="1180.0" y="184" font-size="22" text-anchor="middle" style="fill:var(--ink)">Gaussian mixture</text><path d="M1070 218H1290" style="stroke:var(--blue)" stroke-width="3"/><text x="1180.0" y="240" font-size="16" text-anchor="middle" style="fill:var(--blue)">unsupervised, no labels</text><text x="1384" y="20" font-size="15" letter-spacing=".06em" style="fill:var(--muted)">OUTPUT</text><g><circle cx="1464" cy="64" r="6.5" style="fill:var(--c0)"/><circle cx="1482" cy="64" r="6.5" style="fill:var(--c0)"/><circle cx="1500" cy="64" r="6.5" style="fill:var(--c0)"/><circle cx="1518" cy="64" r="6.5" style="fill:var(--c0)"/><circle cx="1536" cy="64" r="6.5" style="fill:var(--c0)"/><circle cx="1410" cy="81" r="6.5" style="fill:var(--c4)"/><circle cx="1428" cy="81" r="6.5" style="fill:var(--c1)"/><circle cx="1446" cy="81" r="6.5" style="fill:var(--c1)"/><circle cx="1464" cy="81" r="6.5" style="fill:var(--c0)"/><circle cx="1482" cy="81" r="6.5" style="fill:var(--c0)"/><circle cx="1500" cy="81" r="6.5" style="fill:var(--c0)"/><circle cx="1518" cy="81" r="6.5" style="fill:var(--c0)"/><circle cx="1536" cy="81" r="6.5" style="fill:var(--c0)"/><circle cx="1554" cy="81" r="6.5" style="fill:var(--c1)"/><circle cx="1572" cy="81" r="6.5" style="fill:var(--c1)"/><circle cx="1590" cy="81" r="6.5" style="fill:var(--c4)"/><circle cx="1392" cy="98" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="98" r="6.5" style="fill:var(--c4)"/><circle cx="1428" cy="98" r="6.5" style="fill:var(--c4)"/><circle cx="1446" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1464" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1482" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1500" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1518" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1536" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1554" cy="98" r="6.5" style="fill:var(--c1)"/><circle cx="1572" cy="98" r="6.5" style="fill:var(--c4)"/><circle cx="1590" cy="98" r="6.5" style="fill:var(--c4)"/><circle cx="1608" cy="98" r="6.5" style="fill:var(--c3)"/><circle cx="1392" cy="115" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="115" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1446" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1464" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1482" cy="115" r="6.5" style="fill:var(--c1)"/><circle cx="1500" cy="115" r="6.5" style="fill:var(--c1)"/><circle cx="1518" cy="115" r="6.5" style="fill:var(--c1)"/><circle cx="1536" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1554" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1572" cy="115" r="6.5" style="fill:var(--c4)"/><circle cx="1590" cy="115" r="6.5" style="fill:var(--c3)"/><circle cx="1608" cy="115" r="6.5" style="fill:var(--c3)"/><circle cx="1392" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1446" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="132" r="6.5" style="fill:var(--c4)"/><circle cx="1482" cy="132" r="6.5" style="fill:var(--c4)"/><circle cx="1500" cy="132" r="6.5" style="fill:var(--c4)"/><circle cx="1518" cy="132" r="6.5" style="fill:var(--c4)"/><circle cx="1536" cy="132" r="6.5" style="fill:var(--c4)"/><circle cx="1554" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1572" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1590" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1608" cy="132" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1446" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1482" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1500" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1518" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1536" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1554" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1572" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1590" cy="149" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="166" r="6.5" style="fill:var(--c3)"/><circle cx="1482" cy="166" r="6.5" style="fill:var(--c3)"/><circle cx="1500" cy="166" r="6.5" style="fill:var(--c3)"/><circle cx="1518" cy="166" r="6.5" style="fill:var(--c3)"/><circle cx="1536" cy="166" r="6.5" style="fill:var(--c3)"/></g><text x="1634" y="120.5" font-size="16" style="fill:var(--muted)">section 1</text><g><circle cx="1464" cy="214" r="6.5" style="fill:var(--c0)"/><circle cx="1482" cy="214" r="6.5" style="fill:var(--c0)"/><circle cx="1500" cy="214" r="6.5" style="fill:var(--c0)"/><circle cx="1518" cy="214" r="6.5" style="fill:var(--c0)"/><circle cx="1536" cy="214" r="6.5" style="fill:var(--c0)"/><circle cx="1410" cy="231" r="6.5" style="fill:var(--c4)"/><circle cx="1428" cy="231" r="6.5" style="fill:var(--c1)"/><circle cx="1446" cy="231" r="6.5" style="fill:var(--c1)"/><circle cx="1464" cy="231" r="6.5" style="fill:var(--c0)"/><circle cx="1482" cy="231" r="6.5" style="fill:var(--c0)"/><circle cx="1500" cy="231" r="6.5" style="fill:var(--c0)"/><circle cx="1518" cy="231" r="6.5" style="fill:var(--c0)"/><circle cx="1536" cy="231" r="6.5" style="fill:var(--c0)"/><circle cx="1554" cy="231" r="6.5" style="fill:var(--c1)"/><circle cx="1572" cy="231" r="6.5" style="fill:var(--c1)"/><circle cx="1590" cy="231" r="6.5" style="fill:var(--c4)"/><circle cx="1392" cy="248" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="248" r="6.5" style="fill:var(--c4)"/><circle cx="1428" cy="248" r="6.5" style="fill:var(--c4)"/><circle cx="1446" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1464" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1482" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1500" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1518" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1536" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1554" cy="248" r="6.5" style="fill:var(--c1)"/><circle cx="1572" cy="248" r="6.5" style="fill:var(--c4)"/><circle cx="1590" cy="248" r="6.5" style="fill:var(--c4)"/><circle cx="1608" cy="248" r="6.5" style="fill:var(--c3)"/><circle cx="1392" cy="265" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="265" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1446" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1464" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1482" cy="265" r="6.5" style="fill:var(--c1)"/><circle cx="1500" cy="265" r="6.5" style="fill:var(--c1)"/><circle cx="1518" cy="265" r="6.5" style="fill:var(--c1)"/><circle cx="1536" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1554" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1572" cy="265" r="6.5" style="fill:var(--c4)"/><circle cx="1590" cy="265" r="6.5" style="fill:var(--c3)"/><circle cx="1608" cy="265" r="6.5" style="fill:var(--c3)"/><circle cx="1392" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1446" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="282" r="6.5" style="fill:var(--c4)"/><circle cx="1482" cy="282" r="6.5" style="fill:var(--c4)"/><circle cx="1500" cy="282" r="6.5" style="fill:var(--c4)"/><circle cx="1518" cy="282" r="6.5" style="fill:var(--c4)"/><circle cx="1536" cy="282" r="6.5" style="fill:var(--c4)"/><circle cx="1554" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1572" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1590" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1608" cy="282" r="6.5" style="fill:var(--c3)"/><circle cx="1410" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1428" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1446" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1482" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1500" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1518" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1536" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1554" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1572" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1590" cy="299" r="6.5" style="fill:var(--c3)"/><circle cx="1464" cy="316" r="6.5" style="fill:var(--c3)"/><circle cx="1482" cy="316" r="6.5" style="fill:var(--c3)"/><circle cx="1500" cy="316" r="6.5" style="fill:var(--c3)"/><circle cx="1518" cy="316" r="6.5" style="fill:var(--c3)"/><circle cx="1536" cy="316" r="6.5" style="fill:var(--c3)"/></g><text x="1634" y="270.5" font-size="16" style="fill:var(--muted)">section 2</text><circle cx="1464" cy="115" r="11" fill="none" style="stroke:var(--red)" stroke-width="2.5"/><text x="1384" y="352" font-size="16" style="fill:var(--ink)">clustering result: one colour per domain</text></g></svg></figure>
+    <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:96px">
+      <div class="frag" data-f="5">
+        <div class="label">Two collections</div>
+        <div class="nota">
+          <span>P22 mouse brain</span><span>4 sections; RNA plus a different epigenomic assay in each</span>
+          <span>MISAR-seq embryo</span><span>8 sections; RNA plus ATAC in every section</span>
+        </div>
+      </div>
+      <div class="frag" data-f="6">
+        <div class="label">How a clustering result is scored</div>
+        <div class="nota">
+          <span>Domain ARI</span><span>agreement with the true domains; 0 = chance, 1 = perfect</span>
+          <span>Section ARI</span><span>agreement with the section labels; high = clusters follow sections</span>
+          <span>Silhouette</span><span>separation of the clusters; needs no labels</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="takeaway frag" data-f="7" style="grid-row:4"><span class="label">Overall</span>No labels exist at run time, so the model can learn the wrong structure and call it “biology”.</p>
+  <aside class="notes"><span data-s="1">I'm working with tissue data, basically very thin slices of meat (actually (Mickey) mouse brain) that are sequenced into a matrix whose rows are spots (a small patch of one or a few cells); and columns are two different types of features: RNA, and a second modality. I also have the coordinates of each spot, which are used to build a graph to feed into the model.</span><br><br><span data-s="2">For simplicity, the model consists of K graph layers, and is trained by reconstructing the input data and by alignment, and what I use after training is a 32-D embedding of each spot. This embedding is then clustered to identify the biological regions of the spots.</span><br><br><span data-s="5">I'm currently working on two datasets: mouse brain P22 (postnatal) with 4 sections [modality] and mouse embryo with 8 sections [modality].</span><br><br><span data-s="6">To eval the cluster, I use three metrics: Domain ARI: how well the clustering agrees with the known biological regions, Section ARI: how well the clustering agrees with the section labels, and silhouette score: how well the structure/clusters are separated.</span><br><br><span data-s="7">We can see that no label exists at runtime or takes part in the training, so the model can learn the wrong structure and call it “biology”.</span><br><br>(≈1:20)</aside>
+</section>
+
+<!-- ═════════════ 03 MOTIVATION ═════════════ -->
+<section class="slide" data-id="airball" data-sec="motivation">
+  <div class="kicker rv"><b>01</b><span>Motivation</span><span>In-house results · unpublished</span></div>
+  <h2 class="title"><span class="mask"><span>It did happen, in a confident way.</span></span></h2>
+  <div class="c1-5 row3 body">
+    <p class="rv" style="--i:1;font-size:25px;line-height:1.35;margin-top:0">An in-house graph model (architecture withheld) is trained on 4 sections of the P22 mouse brain together.</p>
+    <div class="rv" style="--i:2;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:26px 0 30px">
+      <div><div class="big-num neg">0.033</div><div class="label" style="margin-top:14px">domain ARI on the annotated section</div></div>
+      <div><div class="big-num">83%</div><div class="label" style="margin-top:14px">of its spots in one cluster</div></div>
+    </div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>Alone, default settings:</b> The same section gives a domain ARI of 0.41–0.52,</p></li>
+      <li class="frag" data-f="2"><p><b>Separation:</b> The silhouette is 0.18, as high as for one section (0.16–0.19),</p></li>
+      <li class="frag" data-f="3"><p><b>Sections:</b> The clusters follow the sections instead of the domains (section ARI 0.48–0.52).</p></li>
+    </ul>
+    <div class="box frag" data-f="4" style="border-color:var(--ink)"><p style="font-size:24px;line-height:1.3;color:var(--ink)">In other words, the clusters are well separated, but along the wrong axis.</p></div>
+  </div>
+  <figure class="fig c6-12 row3 rv" style="--i:2">
+    <div class="frame"><div class="plot" data-fig="evidence_airball_map"></div></div>
+    <figcaption>Annotated section, 9,215 spots. Left: true domains. Right: the in-house 4-section run, each cluster coloured by its best-matching domain.</figcaption>
+  </figure>
+  <aside class="notes"><span data-s="0">And yes, it happened. In the early stage of my model, it produced a disaster: an ARI of 0.03, basically chance, on the annotated section, and 83% of its spots in one cluster and you can see the biology and what I got here.</span><br><br><span data-s="1">That was for four sections together. With one section only, it gives a domain ARI of 0.41–0.52. </span><span data-s="2">However, the separation (silhouette) is on par across two settings, so without labels, nothing looks wrong. </span><span data-s="3">On top of that, the clusters follow the sections instead of the domains - aka basically "this section". </span><span data-s="4">Together, we can see the clusters are well separated, but along the wrong axis.</span><br><br><span data-s="4">So, what can possibly go wrong?</span><br><br>(≈0:45)</aside>
+</section>
+
+<!-- ═════════════ 04 QUESTIONS ═════════════ -->
+<section class="slide lg" data-id="questions" data-sec="motivation">
+  <div class="kicker rv"><b>01</b><span>Motivation</span><span>Possible reasons</span></div>
+  <h2 class="title"><span class="mask"><span>Possible reasons: why the clusters follow the sections</span></span></h2>
+  <div class="c1-12 row3 stack">
+    <div class="cards" style="grid-template-columns:1fr;grid-auto-rows:1fr;row-gap:22px;flex:1">
+      <div class="card frag" data-f="1" style="display:grid;grid-template-columns:.78fr 1.6fr;column-gap:40px;align-items:start"><div><div class="label">Reason 1 · the data</div><h3 style="margin:0">The inputs already differ by section</h3></div><div><p><b>Why:</b> each section is measured in its own run, and each P22 section with a different assay,</p><p style="margin-top:8px"><b>To find out:</b> cluster the inputs without the model, then center the sections.</p></div></div>
+      <div class="card frag" data-f="2" style="display:grid;grid-template-columns:.78fr 1.6fr;column-gap:40px;align-items:start"><div><div class="label">Reason 2 · depth</div><h3 style="margin:0">Many graph layers make all spots alike</h3></div><div><p><b>Why:</b> each layer averages a spot with its neighbours (Oono &amp; Suzuki, ICLR 2020; Roth &amp; Liebig, LoG 2023),</p><p style="margin-top:8px"><b>To find out:</b> vary the depth of the GNN, then add the known fixes, such as PairNorm, APPNP and the VICReg variance term.</p></div></div>
+      <div class="card frag" data-f="3" style="display:grid;grid-template-columns:.78fr 1.6fr;column-gap:40px;align-items:start"><div><div class="label">Reason 3 · the loss</div><h3 style="margin:0">The alignment loss matches spots by section</h3></div><div><p><b>Why:</b> the loss asks the two modalities of a spot to find each other, and both carry the mark of their section, so the section is an easy clue (Chen et al.; Robinson et al., NeurIPS 2021),</p><p style="margin-top:8px"><b>To find out:</b> remove the alignment loss, then compare the section ARI.</p></div></div>
+    </div>
+  </div>
+  <aside class="notes"><span data-s="1">The first suspect is the data itself: different in, different out. Each section is measured in its own run, and each P22 section with a different assay. To find out, we can cluster the inputs without the model, then center the sections.</span><br><br><span data-s="2">The second suspect is the graph oversmoothing, because each layer averages a spot with its neighbours. To find out, we can change the depth of the GNN, then add the known fixes, such as PairNorm, APPNP and the VICReg variance term.</span><br><br><span data-s="3">Another suspect is the alignment loss, which, based on a common sense that the embedding of two modalities of one spot should be close to each other, and that can carry the own geometry of one section.</span><br><br>(≈0:50)</aside>
+</section>
+
+<!-- ═════════════ 05 COURSE A ═════════════ -->
+<section class="slide" data-id="course" data-sec="method">
+  <div class="kicker rv"><b>02</b><span>Method</span><span>From the course</span></div>
+  <h2 class="title"><span class="mask"><span>From the model to what the course taught</span></span></h2>
+  <div class="c1-6 row3">
+    <div class="box rv" style="--i:1">
+      <div class="label">Autoencoder and alignment</div>
+      <p style="font-size:20px;margin:0 0 8px">Let \(e\) be an encoder, \(g\) a decoder and \(s_{ij}=z_i^\top z'_j/\tau\) the score of spot \(i\) against spot \(j\). The two losses are defined as follows:</p>
+      <div class="eq" style="font-size:23px">\[ \hat R(e,g)=\frac1n\sum_{i=1}^{n}\big\|x_i-g(e(x_i))\big\|^2,\qquad \ell_i^{\text{InfoNCE}}=-s_{ii}+\log\sum_{j=1}^{n}e^{s_{ij}} \]</div>
+    </div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>ERM:</b> The autoencoder is the empirical risk of Lecture 2 with \(y_i:=x_i\), and the 32-dimensional bottleneck excludes the identity map,</p></li>
+      <li class="frag" data-f="2"><p><b>InfoNCE:</b> It is the softmax cross-entropy of HW4 (Ex. 4.2(d)) with \(n\) classes, where the correct class is the spot itself,</p></li>
+      <li class="frag" data-f="3"><p><b>Few clusters:</b> When the spots of a cluster share one vector, they cannot be told apart, so the mean loss is at least \(\log(n/C)\) with \(C\) clusters.</p></li>
+    </ul>
+  </div>
+  <div class="c8-12 row3">
+    <div class="box rv" style="--i:2">
+      <div class="label">Graph layer as a blur filter</div>
+      <p style="font-size:20px;margin:0 0 8px">Let \(\hat A\) be the normalized 4-nearest-neighbour graph of each section. A graph layer is defined as follows:</p>
+      <div class="eq" style="font-size:23px">\[ H'=\phi\big(\underbrace{\hat A\,H}_{\text{blur}}\,W\big) \]</div>
+      <p style="font-size:20px;margin:8px 0 0">where \(\hat AH\) replaces each spot by the average of its neighbours, as a blur filter of a CNN does with the pixels of an image.</p>
+    </div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="4"><p><b>Convolution:</b> \(\hat A\) is the blur kernel, like the Toeplitz matrix of Lecture 13 but on a graph, and no edge links two sections,</p></li>
+      <li class="frag" data-f="5"><p><b>Descent lemma:</b> Each blur is a gradient step on the roughness \(E(H)=\tfrac12\operatorname{tr}\big(H^\top(I-\hat A)H\big)\), so neighbours become more alike after every blur (Lecture 7, A6),</p></li>
+      <li class="frag" data-f="6"><p><b>PL condition:</b> Repeated blurs erase fine details quickly but broad patterns slowly, since \(\kappa\approx8{,}100\) on a \(100\times100\) grid (Lecture 8, A6).</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the model is introduced through the course.</span><br><br><span data-s="1">First, the autoencoder is the empirical risk minimization of Lecture 2 with the input as its own label, and the bottleneck excludes the identity map.</span><br><br><span data-s="2">After that, InfoNCE is the softmax cross-entropy of Homework 4, where the class is the spot itself;<br></span><span data-s="3">in other words, when the spots of a cluster share one vector, they cannot be told apart, so the mean loss is at least the log of the number of spots per cluster.</span><br><br><span data-s="4">Then, a graph layer works like a convolution layer of a CNN with a blur filter: each spot is replaced by the average of its neighbours, and the sections share no edge.</span><br><br><span data-s="5">Specifically, one blur is one gradient step on the roughness of the embedding, which measures how much neighbouring spots differ, so by the descent lemma, every blur makes the embedding smoother.</span><br><br><span data-s="6">Finally, by the PL condition, fine details fade first and broad patterns slowly, since the condition number is about eight thousand one hundred on a 100 by 100 grid.</span><br><br><span data-s="6">It should be noted that the bound needs equal vectors, so it says nothing about close vectors, such as those of the P22 giant cluster on the fixes slide.</span><br><br><span data-s="6">In addition, only the blur is a descent step, and the weights and the GELU can raise the roughness again.</span><br><br><span data-s="6">Overall, the loss penalises equal vectors, and depth blurs, but slowly.</span><br><br>(≈1:30)</aside>
+</section>
+
+<!-- ═════════════ 02 METHOD · SETUP ═════════════ -->
+<section class="slide" data-id="setup" data-sec="method">
+  <div class="kicker rv"><b>02</b><span>Method</span><span>What was done</span></div>
+  <h2 class="title"><span class="mask"><span>Experiment and Evaluation Setup</span></span></h2>
+  <div class="c1-6 row3">
+    <div class="label rv" style="--i:1">Data</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:2"><p><b>P22:</b> Four sections of a postnatal day 22 mouse brain, with RNA and a different epigenomic assay in each section, or RNA and the image, where only the reference section is annotated,</p></li>
+      <li class="rv" style="--i:2"><p><b>MISAR-seq:</b> Four embryonic mouse sections from E11.0 to E18.5, with RNA and ATAC, or RNA and the image, where every section is annotated.</p></li>
+    </ul>
+    <div class="label rv" style="--i:3;margin-top:22px">Model</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:3"><p><b>Architecture:</b> Each modality is encoded by \(K\) graph layers, the two embeddings are averaged into \(Z\) and decoded back to both modalities, and InfoNCE aligns the two embeddings,</p></li>
+      <li class="rv" style="--i:3"><p><b>Training:</b> 1,000 full-batch steps at \(\tau\in\{0.1,0.5\}\), with seeds 0 to 2.</p></li>
+    </ul>
+  </div>
+  <div class="c8-12 row3">
+    <div class="label rv" style="--i:4">Experiments</div>
+    <p class="rv" style="--i:4;font-size:20px;margin:0 0 8px">Let \(S\) be the number of pooled sections and \(K\) the number of graph layers. The four experiments are listed as follows:</p>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>Inputs:</b> The inputs are clustered without the model, as stored and refit on the pooled sections, to test whether they already differ by section,</p></li>
+      <li class="frag" data-f="2"><p><b>Depth:</b> \(K\in\{1,2,4,8\}\) and \(S\in\{1,2,4\}\) are varied to test whether many graph layers make all spots alike,</p></li>
+      <li class="frag" data-f="3"><p><b>Loss:</b> InfoNCE is replaced by SigLIP or removed to test whether the alignment loss matches spots by section,</p></li>
+      <li class="frag" data-f="4"><p><b>Fixes:</b> PairNorm, APPNP, the VICReg variance term, centering, shared inputs or both are added at \(S=4\) and \(K=8\) to test which one restores the domains.</p></li>
+    </ul>
+  </div>
+  <div style="grid-row:4;grid-column:1 / -1;margin-top:18px">
+    <div class="label frag" data-f="5">Evaluation metrics</div>
+    <p class="frag" data-f="5" style="font-size:20px;margin:0 0 8px">Let \(Z\) be the embedding of all pooled spots, clustered by a Gaussian mixture with one cluster per true domain. The metrics are defined as follows:</p>
+    <ul class="steps" style="list-style:none;padding:0;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px">
+      <li class="frag" data-f="5" style="grid-column:1 / 7"><p><b>Domain ARI:</b> The agreement of the predicted clusters with the true domains of the reference section, where higher is better,</p></li>
+      <li class="frag" data-f="5" style="grid-column:8 / 13"><p><b>Section ARI:</b> The agreement of the predicted clusters with the sections, where lower is better,</p></li>
+      <li class="frag" data-f="5" style="grid-column:1 / 7"><p><b>Effective rank:</b> The number of directions that \(Z\) uses, from 1 to 32,</p></li>
+      <li class="frag" data-f="5" style="grid-column:8 / 13"><p><b>Largest cluster:</b> The share of spots in the largest predicted cluster.</p></li>
+    </ul>
+  </div>
+  <p class="takeaway frag" data-f="6" style="grid-row:5;grid-column:1 / -1"><span class="label">Overall</span>594 runs are trained, 504 in the grid and 90 in the loss experiment, with 3 seeds per setting, and every run is scored in the same way.</p>
+  <aside class="notes"><span data-s="0">In this slide, the experiment and evaluation setup is presented.</span><br><br><span data-s="0">First, two collections are used: P22, a postnatal mouse brain with a different epigenomic assay in each section, and MISAR-seq, mouse embryos with one assay in every section, as a control.</span><br><br><span data-s="0">After that, each modality is encoded by graph layers, the two embeddings are averaged and decoded back to both modalities, and InfoNCE aligns them;<br>the model is trained for 1,000 steps with three seeds.</span><br><br><span data-s="1">Then, four experiments are run: the inputs are clustered without the model, to test whether they already differ by section;<br></span><span data-s="2">the depth and the number of sections are varied, to test whether many graph layers make all spots alike;<br></span><span data-s="3">the loss is replaced by SigLIP or removed, to test whether it matches spots by section;<br></span><span data-s="4">and six fixes, including APPNP, are added, to test which one restores the domains.</span><br><br><span data-s="5">Finally, the embedding is clustered by a Gaussian mixture with one cluster per true domain, and four metrics are read: the domain ARI, where higher is better;<br>the section ARI, where lower is better;<br>the effective rank;<br>and the share of the largest cluster.</span><br><br><span data-s="6">Overall, 594 runs are trained, 504 in the grid and 90 in the loss experiment, with three seeds per setting, and every run is scored in the same way.</span><br><br>(≈1:00)</aside>
+</section>
+
+<!-- ═════════════ 07 STEP 0 ═════════════ -->
+<section class="slide" data-id="step0" data-sec="results">
+  <div class="kicker rv"><b>03</b><span>Results</span><span>Inputs</span><span>\(S=4\)</span></div>
+  <h2 class="title"><span class="mask"><span>Data: the batch effect is in the inputs, but hidden</span></span></h2>
+  <div class="c1-12 row3">
+    <table class="ptab xl rv" style="--i:1">
+      <tr><th rowspan="2">Section ARI</th><th rowspan="2">Same assay in<br>every section</th><th colspan="2" style="text-align:right;border-bottom:1px solid var(--rule);padding-bottom:8px">Clustering result, individual section (as stored)</th><th colspan="2" style="text-align:right;border-bottom:1px solid var(--rule);padding-bottom:8px">Clustering result, pooled sections (refit)</th></tr>
+      <tr><th style="text-align:right">Inputs alone</th><th>Model, \(K=8\)</th><th>Inputs alone</th><th>Model, \(K=8\)</th></tr>
+      <tr><td>P22, RNA + epigenomic</td><td><b class="neg">no</b></td><td>0.06</td><td>0.10</td><td>0.19</td><td>0.13</td></tr>
+      <tr><td>P22, RNA + image</td><td>yes</td><td>0.03</td><td>0.10</td><td>0.45</td><td>0.28</td></tr>
+      <tr><td>MISAR-seq, RNA + ATAC</td><td>yes</td><td>0.01</td><td>0.05</td><td>0.35</td><td>0.23</td></tr>
+      <tr><td>MISAR-seq, RNA + image</td><td>yes</td><td>0.02</td><td>0.04</td><td>0.42</td><td>0.36</td></tr>
+    </table>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>Individual section:</b> Each section is reduced on its own, which hides any offset between sections, so the section ARI stays at most 0.06,</p></li>
+      <li class="frag" data-f="2"><p><b>Pooled sections:</b> Once reduced together, the sections separate, since each has its own distribution \(D_s\), while ERM assumes only one (Lecture 2),</p></li>
+      <li class="frag" data-f="3"><p><b>Model:</b> It adds little to the batch effect, at most 0.10, and even lowers it on the pooled sections, far below the in-house 0.48–0.52.</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">Let's go to the results. Unsurprisingly, yes, the batch effect is in the inputs, but hidden. Before blaming the model, I clustered the inputs alone, and then the model trained on them.</span><br><br><span data-s="1">First, P22 pairs RNA with a different epigenomic assay in each section, while MISAR-seq uses one assay, so it is our control.</span><br><br><span data-s="1">As stored, the section ARI is at most 0.06, basically nothing clusters by section. But that is only because each section is reduced and centered separately, so the offset is hidden, not gone. </span><span data-s="2">Once I reduce all sections together, it jumps to 0.19 - 0.45, even for MISAR-seq with one assay.</span><br><br><span data-s="3">Finally, the model: it reaches only 0.04 - 0.10 on the stored inputs, and it even lowers the section ARI on the shared ones, for example from 0.45 to 0.28 for the P22 images. Either way, it is far below the in-house 0.48 - 0.52.</span><br><br><span data-s="3">So, the batch effect is in the data, but the model does not amplify it.</span><br><br>(≈1:05)</aside>
+</section>
+
+<!-- ═════════════ 08 depth ═════════════ -->
+<section class="slide" data-id="q1" data-sec="results">
+  <div class="kicker rv"><b>03</b><span>Results</span><span>Depth</span><span>288 runs without a fix, 3 seeds each</span></div>
+  <h2 class="title"><span class="mask"><span>Depth: no rank collapse, but the domain ARI falls only with the loss</span></span></h2>
+  <div class="c1-12 row3">
+    <figure class="fig rv" style="--i:1;margin:0">
+      <div class="frame" style="flex:none;height:350px"><div class="plot" data-fig="sec_q1_erank"></div></div>
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px 30px;font-size:18px;color:var(--body);margin:-4px 0 6px"><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--c0)" stroke-width="2.5"/></svg>\(S=1,\ \tau=0.1\)</span><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--c0)" stroke-width="2.5" stroke-dasharray="7 5"/></svg>\(S=1,\ \tau=0.5\)</span><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--orange)" stroke-width="2.5"/></svg>\(S=2,\ \tau=0.1\)</span><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--orange)" stroke-width="2.5" stroke-dasharray="7 5"/></svg>\(S=2,\ \tau=0.5\)</span><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--red)" stroke-width="2.5"/></svg>\(S=4,\ \tau=0.1\)</span><span style="display:inline-flex;align-items:center;gap:8px"><svg width="36" height="10"><line x1="1" y1="5" x2="35" y2="5" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="7 5"/></svg>\(S=4,\ \tau=0.5\)</span></div>
+      <figcaption>Effective rank \(\operatorname{erank}(Z)=\exp H(p)\), \(p_k=\sigma_k(Z)/\sum_l\sigma_l(Z)\): the entropy of Lecture 19 on the singular values of Lecture 18.</figcaption>
+    </figure>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>Rank:</b> It rises with depth instead of falling, from 21.7 to 26.7 on one P22 section at \(\tau=0.1\), since the broad patterns fade slowly (\(\kappa\approx8{,}100\)),</p></li>
+      <li class="frag" data-f="2"><p><b>Temperature:</b> The dashed lines, at \(\tau=0.5\), sit 3 to 16 lower, so the temperature sets the rank more than depth does,</p></li>
+      <li class="frag" data-f="3"><p><b>Domain ARI:</b> Depth still lowers it from 0.40 to 0.13 on one P22 section (next page), since a sharp change from one domain to the next is a fine pattern, which fades first,</p></li>
+      <li class="frag" data-f="4"><p><b>Loss:</b> Without the alignment loss, the same section goes only from 0.47 to 0.43, so the domain ARI falls only together with the loss.</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">Now, the second suspect: depth. If the graph layers over-smooth, the embedding should collapse, so I tracked its effective rank, basically how many of the 32 dimensions are actually in use.</span><br><br><span data-s="1">First, surprisingly, the rank rises with depth instead of falling: on one P22 section at tau 0.1, from 21.7 to 26.7. This is the PL picture from before: the blur erases fine details fast, but the broad patterns fade very slowly, with kappa around 8,100, so eight layers barely touch them.</span><br><br><span data-s="2">Second, the dashed lines, at tau 0.5, sit 3 to 16 lower. So the temperature sets the rank much more than depth does.</span><br><br><span data-s="3">But the rank is not the whole story. Depth still lowers the domain ARI of one P22 section from 0.40 to 0.13, as you will see on the next page, because a sharp change from one domain to the next is exactly the kind of fine pattern that fades first.</span><br><br><span data-s="4">Finally, without the alignment loss, the same section only goes from 0.47 to 0.43. So the domain ARI falls only together with the loss.</span><br><br><span data-s="4">So, depth does not collapse the rank, and it lowers the domain ARI, but not alone.</span><br><br>(≈1:20)</aside>
+</section>
+
+<!-- ═════════════ 09 sections ═════════════ -->
+<section class="slide" data-id="q2" data-sec="results">
+  <div class="kicker rv"><b>03</b><span>Results</span><span>More sections</span><span>\(S=1,2,4\) sections, reference section in every design</span></div>
+  <h2 class="title"><span class="mask"><span>Sections: P22 fails, MISAR-seq does not</span></span></h2>
+  <div class="c1-5 row3">
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>P22:</b> The domain ARI falls from 0.26 to 0.11 on average as sections are added, and to 0.02 at \(K=4\)–8, with 75% of the spots in one cluster at \(K=8\),</p></li>
+      <li class="frag" data-f="2"><p><b>MISAR-seq:</b> Its pooled inputs separate by section just as much, yet its domain ARI does not drop,</p></li>
+      <li class="frag" data-f="3"><p><b>Section ARI:</b> It stays at most 0.14, far below the in-house 0.48–0.52, so the clusters do not follow the sections,</p></li>
+      <li class="frag" data-f="4"><p><b>Likely why:</b> The same weights must serve a different assay in each P22 section, much as BatchNorm forces different statistics to share one \(\mu\) (Lecture 15).</p></li>
+    </ul>
+  </div>
+  <figure class="fig c6-12 row3 rv" style="--i:2">
+    <div class="frame"><div class="plot" data-fig="sec_q2_sections"></div></div>
+    <figcaption>Top: domain ARI on the reference section. Bottom: section ARI. Mean ± SD over 3 seeds and both temperatures, no fix.</figcaption>
+  </figure>
+  <aside class="notes"><span data-s="0">Next, what happens when I add more sections, keeping the annotated one in every design?</span><br><br><span data-s="1">On P22, it falls apart. The domain ARI drops from 0.26 to 0.11 on average, and with four to eight layers it hits 0.02, basically chance, with 75% of the spots in one cluster at K = 8. That is the same signature as the disaster on page 3, now reproduced in a small model.</span><br><br><span data-s="2">MISAR-seq is the interesting part. Its pooled inputs separate by section just as much, as we saw on page 7, yet its domain ARI does not drop. So a batch effect alone is not enough to break the model.</span><br><br><span data-s="3">And the clusters do not follow the sections either: the section ARI stays at most 0.14, far below the in-house 0.48 - 0.52.</span><br><br><span data-s="4">So why P22? My best guess, and it is still a guess: in P22, the same weights must serve a different assay in each section. It is like BatchNorm from Lecture 15, where different statistics are forced to share one mean.</span><br><br><span data-s="4">So, a batch effect alone does not break the model; sections that cannot be compared do.</span><br><br>(≈1:15)</aside>
+</section>
+
+<!-- ═════════════ 10 fixes ═════════════ -->
+<section class="slide" data-id="q3" data-sec="results">
+  <div class="kicker rv"><b>03</b><span>Results</span><span>Fixes</span><span>\(S=4,\ K=8\), mean over both temperatures</span></div>
+  <h2 class="title"><span class="mask"><span>Fixes: APPNP, or no alignment loss, restores P22</span></span></h2>
+  <div class="c1-12 row3">
+    <figure class="fig rv" style="--i:1;margin:0">
+      <div class="frame" style="flex:none;height:450px"><div class="plot" data-fig="sec_q3_fixes"></div></div>
+    </figure>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>APPNP:</b> It is the only fix that restores P22, from 0.02 to 0.25 with the epigenomic data and from 0.12 to 0.30 with the image,</p></li>
+      <li class="frag" data-f="2"><p><b>Why:</b> Each layer mixes back a share \(\alpha\) of the input, \(Z^{k+1}=(1-\alpha)\hat AZ^k+\alpha H\), which is gradient descent on a ridge objective (Lecture 5) with \(\kappa\le19\) instead of 8,100,</p></li>
+      <li class="frag" data-f="3"><p><b>Centering:</b> It leaves P22 at 0.02, since it removes only the section means, while the giant cluster spans all four sections,</p></li>
+      <li class="frag" data-f="4"><p><b>Shared inputs:</b> They help most on MISAR-seq with ATAC, from 0.21 to 0.40, but at a higher section ARI,</p></li>
+      <li class="frag" data-f="5"><p><b>No alignment loss:</b> It restores P22 from 0.02 to 0.27 and shrinks the largest cluster from 75% to 32%, while the section ARI does not fall, so the loss is not a section shortcut (A7).</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">Then, can we bring the domains back? I tried six known fixes, plus one more experiment for the last suspect: removing the alignment loss, all at four sections and eight layers.</span><br><br><span data-s="1">Among the fixes, only one works: APPNP. On P22, it brings the domain ARI from 0.02 to 0.25 with the epigenomic data, and from 0.12 to 0.30 with the image.</span><br><br><span data-s="2">Why does it work? Each layer mixes back a share alpha of the input, and it turns out this is just gradient descent on a ridge objective, like Lecture 5. The ridge term makes the problem strongly convex, with a condition number of at most 19 instead of 8,100, so every direction keeps part of its input instead of fading away.</span><br><br><span data-s="3">Centering, on the other hand, does nothing: P22 stays at 0.02, because the giant cluster spans all four sections, so there is no section offset to remove. </span><span data-s="4">The shared inputs help most on MISAR-seq with ATAC, but at a higher section ARI. And PairNorm and VICReg target a rank collapse, which never happens.</span><br><br><span data-s="5">Finally, the alignment loss. Removing it restores P22 almost as much as APPNP, from 0.02 to 0.27, and the largest cluster shrinks from 75% to 32%. But the section ARI does not fall, so the loss is not a shortcut that matches spots by section. The full experiment, with SigLIP, is in the appendix.</span><br><br><span data-s="5">So, the P22 failure is a loss of local signal, not a section offset.</span><br><br>(≈1:35)</aside>
+</section>
+
+<!-- ═════════════ 11 loss ═════════════ -->
+
+<!-- ═════════════ 11 TAKEAWAYS ═════════════ -->
+<section class="slide lg" data-id="lessons" data-sec="takeaways">
+  <div class="kicker rv"><b>04</b><span>Takeaways</span><span>One answer per reason, and lessons for my research</span></div>
+  <h2 class="title"><span class="mask"><span>Takeaways: what I learned, and what I will change</span></span></h2>
+  <div class="c1-6 row3">
+    <div class="label rv" style="--i:1">What I learned</div>
+    <ol class="steps">
+      <li class="frag" data-f="1"><p><b>Data:</b> The batch effect is real but hidden when each section is reduced on its own, and mixed assays break the one distribution of Lecture 2,</p></li>
+      <li class="frag" data-f="2"><p><b>Depth:</b> It keeps the rank, since the broad patterns fade slowly (Lecture 8), and it lowers the domain ARI only together with the alignment loss,</p></li>
+      <li class="frag" data-f="3"><p><b>Loss:</b> It does not match spots by section, but the P22 giant cluster appears only with it,</p></li>
+      <li class="frag" data-f="4"><p><b>Fix:</b> APPNP brings back the P22 domains, probably because every layer adds back a share of each spot's own features, like a skip connection. On MISAR-seq, however, it lowers the domain ARI.</p></li>
+    </ol>
+  </div>
+  <div class="c8-12 row3">
+    <div class="label rv" style="--i:2">What I will change</div>
+    <ol class="steps">
+      <li class="frag" data-f="5"><p><b>Inputs:</b> Reduce the sections jointly, not one by one,</p></li>
+      <li class="frag" data-f="6"><p><b>Alarms:</b> Log the section ARI and the largest-cluster share for every run,</p></li>
+      <li class="frag" data-f="7"><p><b>Controls:</b> Run a same-assay collection before a mixed-assay one,</p></li>
+      <li class="frag" data-f="8"><p><b>Architecture:</b> Test an APPNP-style input skip at depth 4 or more.</p></li>
+    </ol>
+  </div>
+  <p class="small frag" data-f="9" style="grid-row:4;grid-column:1 / -1;font-size:18px"><b>Limits:</b> The in-house clusters-by-section are not reproduced, even with SigLIP, the in-house loss, the blur is a descent step only without the weights and the GELU, 3 seeds per setting, one annotated P22 section.</p>
+  <aside class="notes"><span data-s="0">So, to wrap up, one answer per suspect.</span><br><br><span data-s="1">The data: the batch effect is real, but hidden when each section is reduced on its own, and mixing assays in P22 breaks the one-distribution assumption of ERM. </span><span data-s="2">Depth: it keeps the rank, because the broad patterns fade slowly, and it lowers the domain ARI only together with the alignment loss. </span><span data-s="3">The loss: it does not match spots by section, but the giant cluster appears only with it. </span><span data-s="4">And the fix: APPNP brings back the P22 domains, probably because every layer adds back a share of each spot's own features, like a skip connection. On MISAR-seq, however, it lowers the domain ARI.</span><br><br><span data-s="5">For my research, I will change four things. First, reduce the sections jointly, not one by one. </span><span data-s="6">Second, log the section ARI and the largest-cluster share for every run, as two label-free alarms. </span><span data-s="7">Third, run a same-assay collection like MISAR-seq before a mixed-assay one. </span><span data-s="8">And finally, test an APPNP-style input skip at depth four or more.</span><br><br><span data-s="9">Of course, there are limits: the in-house clusters-by-section are not reproduced, even with SigLIP, and I have only three seeds and one annotated P22 section.</span><br><br><span data-s="9">So, lesson learned: check the data before blaming the model.</span><br><br>(≈1:20)</aside>
+</section>
+
+<!-- ═════════════ 12 END ═════════════ -->
+<section class="slide dark" data-id="end" data-sec="takeaways">
+  <div class="kicker rv"><b>Thank you</b><span>Questions &amp; discussion</span></div>
+  <div class="c1-6 row3 stack" style="justify-content:space-between;padding-bottom:20px">
+    <h1 class="qs" style="font-size:150px;line-height:.9;margin-top:30px"><span class="mask"><span>Questions?</span></span></h1>
+    <div class="small rv" style="--i:2;font-size:15px;line-height:1.6">
+      <div class="label" style="color:rgba(255,255,255,.55)">Data</div>
+      <ol class="refs">
+        <li>In-house processed copies (not public) of the public P22 mouse brain and MISAR-seq mouse embryo data.</li>
+        <li>Slide 3 shows unpublished results of an in-house graph model; its architecture is not disclosed.</li>
+      </ol>
+      <div class="label" style="color:rgba(255,255,255,.55);margin-top:18px">Credits</div>
+      Design language inspired by National Design Studio, <a class="ext" href="https://ndstudio.gov/" target="_blank" rel="noopener">ndstudio.gov</a><br>
+      <span class="pr-only">Typefaces: Cormorant Garamond and Great Vibes (Google Fonts)<br></span>
+      Figure colors: Princess Colour Schemes, <a class="ext" href="https://leahsmyth.github.io/Princess-Colour-Schemes/index.html" target="_blank" rel="noopener">leahsmyth.github.io</a> · fallback typeface TeX Gyre Heros (GUST Font License)
+    </div>
+  </div>
+  <div class="c8-12 row3 small rv" style="--i:1;font-size:14px;line-height:1.5;align-self:end;padding-bottom:20px">
+    <div class="label" style="color:rgba(255,255,255,.55)">References</div>
+    <ol class="refs">
+      <li>Zhang et al. <a class="ext" href="https://doi.org/10.1038/s41586-023-05795-1" target="_blank" rel="noopener">Spatial epigenome–transcriptome co-profiling of mammalian tissues</a>. <i>Nature</i> 2023 · Jiang et al. <a class="ext" href="https://doi.org/10.1038/s41592-023-01884-1" target="_blank" rel="noopener">Simultaneous profiling of spatial gene expression and chromatin accessibility during mouse brain development</a>. <i>Nat. Methods</i> 2023.</li>
+      <li>Kipf, Welling. <a class="ext" href="https://arxiv.org/abs/1611.07308" target="_blank" rel="noopener">Variational graph auto-encoders</a>. NeurIPS workshop, 2016 · Long et al. <a class="ext" href="https://doi.org/10.1038/s41592-024-02316-4" target="_blank" rel="noopener">SpatialGlue</a>. <i>Nat. Methods</i> 2024.</li>
+      <li>Wang, Isola. <a class="ext" href="https://arxiv.org/abs/2005.10242" target="_blank" rel="noopener">Alignment and uniformity on the hypersphere</a>. <i>ICML</i> 2020 · Zhai et al. <a class="ext" href="https://arxiv.org/abs/2303.15343" target="_blank" rel="noopener">Sigmoid loss for language image pre-training</a>. <i>ICCV</i> 2023.</li>
+      <li>Oono, Suzuki. <a class="ext" href="https://arxiv.org/abs/1905.10947" target="_blank" rel="noopener">Graph neural networks exponentially lose expressive power for node classification</a>. <i>ICLR</i> 2020 · Roth, Liebig. <a class="ext" href="https://arxiv.org/abs/2308.16800" target="_blank" rel="noopener">Rank collapse causes over-smoothing and over-correlation in GNNs</a>. <i>LoG</i> 2023.</li>
+      <li>Chen, Luo, Li. <a class="ext" href="https://arxiv.org/abs/2011.02803" target="_blank" rel="noopener">Intriguing properties of contrastive losses</a>. <i>NeurIPS</i> 2021 · Robinson et al. <a class="ext" href="https://arxiv.org/abs/2106.11230" target="_blank" rel="noopener">Can contrastive learning avoid shortcut solutions?</a> <i>NeurIPS</i> 2021.</li>
+      <li>Zhao, Akoglu. <a class="ext" href="https://arxiv.org/abs/1909.12223" target="_blank" rel="noopener">PairNorm</a>. <i>ICLR</i> 2020 · Gasteiger et al. <a class="ext" href="https://arxiv.org/abs/1810.05997" target="_blank" rel="noopener">Predict then propagate (APPNP)</a>. <i>ICLR</i> 2019 · Bardes et al. <a class="ext" href="https://arxiv.org/abs/2105.04906" target="_blank" rel="noopener">VICReg</a>. <i>ICLR</i> 2022.</li>
+      <li>Zeira et al. <a class="ext" href="https://doi.org/10.1038/s41592-022-01459-6" target="_blank" rel="noopener">PASTE</a>. <i>Nat. Methods</i> 2022 · Zhou et al. <a class="ext" href="https://doi.org/10.1038/s43588-023-00528-w" target="_blank" rel="noopener">STAligner</a>. <i>Nat. Comput. Sci.</i> 2023 · Roy, Vetterli. <a class="ext" href="https://doi.org/10.5281/zenodo.40328" target="_blank" rel="noopener">The effective rank</a>. <i>EUSIPCO</i> 2007.</li>
+    </ol>
+  </div>
+  <aside class="notes"><span data-s="0">Thank you, and I'm happy to take questions.</span><br><br>(≈0:20)</aside>
+</section>
+<!-- ═════════════ A1 APPENDIX · DATA ═════════════ -->
+<section class="slide" data-id="app-data" data-sec="appendix">
+  <div class="kicker rv"><b>A1</b><span>Appendix</span><span>True domains of both collections</span></div>
+  <h2 class="title"><span class="mask"><span>Data: what the true domains look like</span></span></h2>
+  <div class="c1-12 row3" style="display:flex;flex-direction:column;gap:16px;min-height:0">
+    <div style="display:grid;grid-template-columns:5fr 7fr;column-gap:32px;flex:1;min-height:0">
+      <figure class="fig rv" style="--i:1"><div class="frame"><div class="plot" data-fig="appendix_annot_p22"></div></div>
+        <figcaption>P22 mouse brain: the annotated section (RNA + ATAC), with 9,215 spots.</figcaption></figure>
+      <figure class="fig rv" style="--i:2"><div class="frame"><div class="plot" data-fig="appendix_annot_misar"></div></div>
+        <figcaption>MISAR-seq mouse embryo: the four sections of the \(S=4\) design (slice S1 of each stage), with 1,347 to 2,031 spots.</figcaption></figure>
+    </div>
+    <div style="display:grid;grid-template-columns:5fr 7fr;column-gap:32px;font-size:17px;line-height:1.45">
+      <div class="rv" style="--i:3"><p style="margin:0 0 6px"><b>Postnatal:</b> P22 is defined as postnatal day 22, that is, 22 days after birth, and one coronal section of one hemisphere is measured on 20 µm pixels (Zhang et al., Nature 2023),</p>
+        <p style="margin:0"><b>Labels:</b> L1–L3 to L6a/b are the cortical layers, CP and ACB are the dorsal and the ventral striatum, ccg/aco is white matter, VL is the lateral ventricle, and 1_others holds the unassigned spots.</p></div>
+      <div class="rv" style="--i:4"><p style="margin:0 0 6px"><b>Embryonic:</b> E11.0 to E18.5 are defined as embryonic days, that is, days of development before birth, and head sections are measured on a 50 µm grid (Jiang et al., Nat. Methods 2023),</p>
+        <p style="margin:0"><b>Labels:</b> DPallv and DPallm are the ventricular zone (progenitors) and the mantle zone (new neurons) of the dorsal pallium, the future cortex, whereas Cartilage, Skull, Muscle and Mesenchyme are the head tissues around the brain.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the true domains of both collections are shown as backup. First, P22 is defined as postnatal day 22, so the brain is that of a young mouse three weeks after birth. In addition, only one of its four sections is annotated, with the cortical layers, the striatum, the white matter and the lateral ventricle. After that, the MISAR-seq sections are taken from embryos before birth, at four stages, and every section is annotated. It should be noted that the labels change from stage to stage, since the brain is still developing. Overall, P22 is one mature tissue measured with four assays, whereas MISAR-seq is one assay over a changing tissue. (backup)</span></aside>
+</section>
+
+<!-- ═════════════ A2 APPENDIX · MODEL ═════════════ -->
+<section class="slide" data-id="app-model" data-sec="appendix">
+  <div class="kicker rv"><b>A2</b><span>Appendix</span><span>The complete model</span></div>
+  <h2 class="title"><span class="mask"><span>Model: every step, with its input and output</span></span></h2>
+  <div class="c1-12 row3" style="display:flex;flex-direction:column;justify-content:center;gap:28px;min-height:0">
+    <figure class="rv" style="--i:2;margin:0"><svg viewBox="0 0 1776 600" width="100%" font-family="inherit"><defs><marker id="mah-c0" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--c0)" stroke-width="1.6"/></marker><marker id="mah-c1" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--c1)" stroke-width="1.6"/></marker><marker id="mah-c2" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--c2)" stroke-width="1.6"/></marker><marker id="mah-c3" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--c3)" stroke-width="1.6"/></marker><marker id="mah-ink" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--ink)" stroke-width="1.6"/></marker><marker id="mah-orange" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--orange)" stroke-width="1.6"/></marker></defs><rect x="100" y="41.0" width="150" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="100" y="44.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">Linear \(50\to64\)</div></foreignObject><foreignObject x="100" y="70.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">then GELU</div></foreignObject><rect x="340" y="41.0" width="220" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="340" y="44.0" width="220" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">\(K\times\) graph layer</div></foreignObject><foreignObject x="340" y="70.0" width="220" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(H\leftarrow\mathrm{GELU}(\hat A\,H\,W_k)\)</div></foreignObject><rect x="680" y="41.0" width="90" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="680" y="44.0" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">Linear</div></foreignObject><foreignObject x="680" y="70.0" width="90" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to32\)</div></foreignObject><rect x="1250" y="41.0" width="150" height="58" style="stroke:var(--c3);fill:color-mix(in srgb, var(--c3) 12%, transparent)" stroke-width="1.8"/><foreignObject x="1250" y="44.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c3);text-align:center;white-space:nowrap">Decoder</div></foreignObject><foreignObject x="1250" y="70.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">Linear \(32\to50\)</div></foreignObject><rect x="100" y="289.0" width="150" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="100" y="292.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">Linear \(50\to64\)</div></foreignObject><foreignObject x="100" y="318.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">then GELU</div></foreignObject><rect x="340" y="289.0" width="220" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="340" y="292.0" width="220" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">\(K\times\) graph layer</div></foreignObject><foreignObject x="340" y="318.0" width="220" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(H\leftarrow\mathrm{GELU}(\hat A\,H\,W_k)\)</div></foreignObject><rect x="680" y="289.0" width="90" height="58" style="stroke:var(--c1);fill:color-mix(in srgb, var(--c1) 12%, transparent)" stroke-width="1.8"/><foreignObject x="680" y="292.0" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c1);text-align:center;white-space:nowrap">Linear</div></foreignObject><foreignObject x="680" y="318.0" width="90" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to32\)</div></foreignObject><rect x="1250" y="289.0" width="150" height="58" style="stroke:var(--c3);fill:color-mix(in srgb, var(--c3) 12%, transparent)" stroke-width="1.8"/><foreignObject x="1250" y="292.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c3);text-align:center;white-space:nowrap">Decoder</div></foreignObject><foreignObject x="1250" y="318.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">Linear \(32\to50\)</div></foreignObject><rect x="100" y="165.0" width="170" height="58" style="stroke:var(--c0);fill:color-mix(in srgb, var(--c0) 12%, transparent)" stroke-width="1.8"/><foreignObject x="100" y="168.0" width="170" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c0);text-align:center;white-space:nowrap">4-NN graph</div></foreignObject><foreignObject x="100" y="194.0" width="170" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">same section only</div></foreignObject><rect x="760" y="165.0" width="170" height="58" style="stroke:var(--orange);fill:color-mix(in srgb, var(--orange) 12%, transparent)" stroke-width="1.8"/><foreignObject x="760" y="168.0" width="170" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--orange);text-align:center;white-space:nowrap">Alignment</div></foreignObject><foreignObject x="760" y="194.0" width="170" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">InfoNCE, SigLIP or none</div></foreignObject><rect x="1040" y="165.0" width="90" height="58" style="stroke:var(--ink);fill:color-mix(in srgb, var(--ink) 12%, transparent)" stroke-width="1.8"/><foreignObject x="1040" y="167.0" width="90" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:54px;color:var(--ink);text-align:center;white-space:nowrap">Mean</div></foreignObject><rect x="1520" y="165.0" width="160" height="58" style="stroke:var(--c3);fill:color-mix(in srgb, var(--c3) 12%, transparent)" stroke-width="1.8"/><foreignObject x="1520" y="168.0" width="160" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c3);text-align:center;white-space:nowrap">Squared error</div></foreignObject><foreignObject x="1520" y="194.0" width="160" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">against \(X^{(1)},X^{(2)}\)</div></foreignObject><rect x="1090" y="419.0" width="190" height="58" style="stroke:var(--c2);fill:color-mix(in srgb, var(--c2) 12%, transparent)" stroke-width="1.8"/><foreignObject x="1090" y="422.0" width="190" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--c2);text-align:center;white-space:nowrap">Gaussian mixture</div></foreignObject><foreignObject x="1090" y="448.0" width="190" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">tied covariance</div></foreignObject><foreignObject x="0.0" y="40" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(X^{(1)}\)</div></foreignObject><foreignObject x="0.0" y="72" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">RNA, \(N\times50\)</div></foreignObject><foreignObject x="0.0" y="288" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(X^{(2)}\)</div></foreignObject><foreignObject x="0.0" y="320" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">2nd, \(N\times50\)</div></foreignObject><foreignObject x="0.0" y="164" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\((x,y)\)</div></foreignObject><foreignObject x="0.0" y="196" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">positions</div></foreignObject><foreignObject x="260.0" y="40" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(H_0\)</div></foreignObject><foreignObject x="260.0" y="72" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="260.0" y="288" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(H_0\)</div></foreignObject><foreignObject x="260.0" y="320" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="365.0" y="164" width="170" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c0);text-align:center;white-space:nowrap">\(\hat A\)</div></foreignObject><foreignObject x="365.0" y="196" width="170" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times N\), block-diagonal</div></foreignObject><foreignObject x="570.0" y="40" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(H_K\)</div></foreignObject><foreignObject x="570.0" y="72" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="570.0" y="288" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(H_K\)</div></foreignObject><foreignObject x="570.0" y="320" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="805.0" y="40" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(z^{(1)}\)</div></foreignObject><foreignObject x="805.0" y="72" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="805.0" y="288" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c1);text-align:center;white-space:nowrap">\(z^{(2)}\)</div></foreignObject><foreignObject x="805.0" y="320" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="940.0" y="164" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--orange);text-align:center;white-space:nowrap">\(\ell_{\text{align}}\)</div></foreignObject><foreignObject x="940.0" y="196" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><foreignObject x="1150.0" y="164" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(Z\)</div></foreignObject><foreignObject x="1150.0" y="196" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="1410.0" y="40" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c3);text-align:center;white-space:nowrap">\(\hat X^{(1)}\)</div></foreignObject><foreignObject x="1410.0" y="72" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times50\)</div></foreignObject><foreignObject x="1410.0" y="288" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c3);text-align:center;white-space:nowrap">\(\hat X^{(2)}\)</div></foreignObject><foreignObject x="1410.0" y="320" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times50\)</div></foreignObject><foreignObject x="1690.0" y="164" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c3);text-align:center;white-space:nowrap">\(\ell_{\text{rec}}\)</div></foreignObject><foreignObject x="1690.0" y="196" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><foreignObject x="1100.0" y="528" width="170" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--c2);text-align:center;white-space:nowrap">clusters</div></foreignObject><foreignObject x="1100.0" y="560" width="170" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a label per spot</div></foreignObject><g stroke-width="1.6" fill="none"><path d="M86 70H100" style="stroke:var(--ink)"/><path d="M317 70H340" style="stroke:var(--c1)"/><path d="M627 70H680" style="stroke:var(--c1)"/><path d="M86 318H100" style="stroke:var(--ink)"/><path d="M317 318H340" style="stroke:var(--c1)"/><path d="M627 318H680" style="stroke:var(--c1)"/><path d="M86 194H100" style="stroke:var(--ink)"/><path d="M450 162V99.0" style="stroke:var(--c0)"/><path d="M450 222V289.0" style="stroke:var(--c0)"/><path d="M845 96V165.0" style="stroke:var(--c1)"/><path d="M845 286V223.0" style="stroke:var(--c1)"/><path d="M867 70C1085 70 1085 100 1085 165.0" style="stroke:var(--c1)"/><path d="M867 318C1085 318 1085 288 1085 223.0" style="stroke:var(--c1)"/><path d="M1207 194C1232 194 1226 70 1250 70" style="stroke:var(--ink)"/><path d="M1207 194C1232 194 1226 318 1250 318" style="stroke:var(--ink)"/><path d="M1472 70C1600 70 1600 100 1600 165.0" style="stroke:var(--c3)"/><path d="M1472 318C1600 318 1600 288 1600 223.0" style="stroke:var(--c3)"/><path d="M1185 222V419.0" style="stroke:var(--ink)"/><path d="M250 70H273" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M560 70H583" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M770 70H823" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M1400 70H1428" style="stroke:var(--c3)" marker-end="url(#mah-c3)"/><path d="M250 318H273" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M560 318H583" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M770 318H823" style="stroke:var(--c1)" marker-end="url(#mah-c1)"/><path d="M1400 318H1428" style="stroke:var(--c3)" marker-end="url(#mah-c3)"/><path d="M270 194H372" style="stroke:var(--c0)" marker-end="url(#mah-c0)"/><path d="M930 194H958" style="stroke:var(--orange)" marker-end="url(#mah-orange)"/><path d="M1130 194H1163" style="stroke:var(--ink)" marker-end="url(#mah-ink)"/><path d="M1680 194H1708" style="stroke:var(--c3)" marker-end="url(#mah-c3)"/><path d="M1185 477.0V524" style="stroke:var(--c2)" marker-end="url(#mah-c2)"/></g><foreignObject x="0" y="402" width="1000" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:left;white-space:nowrap">Loss: \(\mathcal L=\) <span style='color:var(--c3)'>\(\ell_{\text{rec}}\)</span> \(+\) <span style='color:var(--orange)'>\(\ell_{\text{align}}\)</span>, plus the VICReg term when it is used,</div></foreignObject><foreignObject x="0" y="436" width="1000" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;line-height:26px;color:var(--muted);text-align:left;white-space:nowrap">Training: AdamW, learning rate \(10^{-2}\), 1,000 full-batch steps, seeds 0 to 2,</div></foreignObject><foreignObject x="0" y="462" width="1000" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:16px;line-height:26px;color:var(--muted);text-align:left;white-space:nowrap">Sizes: Let \(N\) be the number of spots of all sections, with \(K\in\{1,2,4,8\}\) and \(\tau\in\{0.1,0.5\}\).</div></foreignObject></svg></figure>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the complete model is shown as backup. First, each modality is passed through its own branch: a linear layer from 50 to 64 features, K graph layers that average each spot with its four nearest spots in the same section, and a linear layer down to 32 numbers. After that, the two branch outputs are compared by the alignment loss and averaged into the embedding, which is then clustered by a Gaussian mixture. Finally, the inputs are rebuilt from the embedding by one linear decoder per modality, and the squared error is added to the alignment loss. It should be noted that only the graph layers mix the spots, whereas every linear layer acts on each spot separately. Overall, every step is shown with the size of its input and its output. (backup)</span></aside>
+</section>
+
+<!-- ═════════════ A3 APPENDIX · FIXES ═════════════ -->
+<section class="slide" data-id="app-fixes" data-sec="appendix">
+  <div class="kicker rv"><b>A3</b><span>Appendix</span><span>The three known fixes</span></div>
+  <h2 class="title"><span class="mask"><span>Fixes: PairNorm, APPNP and the VICReg variance term</span></span></h2>
+  <div class="c1-12 row3" style="display:flex;flex-direction:column;gap:18px;min-height:0">
+    <p class="rv" style="--i:1;font-size:20px;margin:0">Let \(h_i\) be the features of spot \(i\) in a graph layer, \(H_0\) the output of the first linear layer, and \(z_{\cdot d}\) dimension \(d\) of a branch output. The three fixes are defined as follows:</p>
+    <div class="cards" style="grid-template-columns:1fr 1fr 1fr;column-gap:24px">
+      <div class="card rv" style="--i:2"><div class="label">PairNorm · Zhao &amp; Akoglu, ICLR 2020</div>
+        <div class="eq" style="font-size:20px">\[ \tilde h_i=h_i-\tfrac1N\textstyle\sum_j h_j,\qquad h_i\leftarrow \tilde h_i\Big/\sqrt{\tfrac1N\textstyle\sum_j\|\tilde h_j\|^2} \]</div>
+        <p style="font-size:18px"><b>Where:</b> After the average of every graph layer, before the GELU,</p>
+        <p style="font-size:18px"><b>Aim:</b> The total distance between the spots is kept fixed, so that they cannot all become alike.</p></div>
+      <div class="card rv" style="--i:3"><div class="label">APPNP · Gasteiger et al., ICLR 2019</div>
+        <div class="eq" style="font-size:20px">\[ H\leftarrow(1-\alpha)\,\hat A\,H W_k+\alpha H_0,\qquad \alpha=0.1 \]</div>
+        <p style="font-size:18px"><b>Where:</b> Inside every graph layer, before the GELU,</p>
+        <p style="font-size:18px"><b>Aim:</b> A share of each spot's own first-layer features is given back, so that the averaging cannot erase them.</p></div>
+      <div class="card rv" style="--i:4"><div class="label">VICReg variance · Bardes et al., ICLR 2022</div>
+        <div class="eq" style="font-size:20px">\[ \frac1{32}\sum_{d=1}^{32}\max\!\Big(0,\ 1-\sqrt{\operatorname{Var}(z_{\cdot d})+10^{-4}}\Big) \]</div>
+        <p style="font-size:18px"><b>Where:</b> Added to the loss, for both branch outputs,</p>
+        <p style="font-size:18px"><b>Aim:</b> Every embedding dimension is kept in use, against a collapse of the rank.</p></div>
+    </div>
+    <table class="ptab rv" style="--i:5;font-size:20px;margin:0">
+      <tr><th>\(S=4,\ K=8\), mean over \(\tau\) and 3 seeds</th><th>No fix</th><th>PairNorm</th><th>APPNP</th><th>VICReg variance</th></tr>
+      <tr><td>Domain ARI, P22, RNA + epigenomic</td><td>0.02</td><td>0.02</td><td><b>0.25</b></td><td>0.01</td></tr>
+      <tr><td>Domain ARI, P22, RNA + image</td><td>0.12</td><td>0.09</td><td><b>0.31</b></td><td>0.10</td></tr>
+      <tr><td>Domain ARI, MISAR-seq, RNA + ATAC</td><td>0.21</td><td>0.17</td><td>0.13</td><td><b>0.25</b></td></tr>
+      <tr><td>Effective rank, P22, RNA + epigenomic</td><td>24.8</td><td>16.0</td><td>16.2</td><td>23.4</td></tr>
+    </table>
+    <p class="takeaway rv" style="--i:6;margin-top:auto"><span class="label">Overall</span>Only APPNP restores the P22 domains, whereas on MISAR-seq it lowers the domain ARI, and no fix raises the rank, since the rank never collapsed.</p>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the three known fixes are defined as backup. First, PairNorm centers and rescales the spots after the average of every graph layer, so that the total distance between them is kept fixed. After that, APPNP gives back ten percent of each spot's first-layer features inside every graph layer. Then, the variance term of VICReg pushes every embedding dimension to keep a standard deviation of at least one. Finally, the table shows the domain ARI and the effective rank at four sections and eight layers. Overall, only APPNP restores the P22 domains, whereas on MISAR-seq it lowers the domain ARI from 0.21 to 0.13, and no fix raises the rank, since the rank never collapsed. (backup)</span></aside>
+</section>
+
+<!-- ═════════════ A4 APPENDIX · FIXES IN THE MODEL ═════════════ -->
+<section class="slide" data-id="app-fix-model" data-sec="appendix">
+  <div class="kicker rv"><b>A4</b><span>Appendix</span><span>The three fixes, in the model</span></div>
+  <h2 class="title"><span class="mask"><span>Fixes: where each one acts in the model</span></span></h2>
+  <div class="c1-12 row3" style="display:flex;flex-direction:column;justify-content:center;gap:28px;min-height:0">
+    <figure class="rv" style="--i:2;margin:0"><svg viewBox="0 0 1776 740" width="100%" font-family="inherit"><defs><marker id="fx-ink" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/></marker><marker id="fx-red" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11" fill="none" style="stroke:var(--red)" stroke-width="1.5"/></marker></defs><g transform="translate(0,140)"><rect x="100" y="41.0" width="150" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="100" y="44.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Linear \(50\to64\)</div></foreignObject><foreignObject x="100" y="70.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">then GELU</div></foreignObject><rect x="340" y="41.0" width="220" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="340" y="44.0" width="220" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">\(K\times\) graph layer</div></foreignObject><foreignObject x="340" y="70.0" width="220" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(H\leftarrow\mathrm{GELU}(\hat A\,H\,W_k)\)</div></foreignObject><rect x="680" y="41.0" width="90" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="680" y="44.0" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Linear</div></foreignObject><foreignObject x="680" y="70.0" width="90" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to32\)</div></foreignObject><rect x="1250" y="41.0" width="150" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1250" y="44.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Decoder</div></foreignObject><foreignObject x="1250" y="70.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">Linear \(32\to50\)</div></foreignObject><rect x="100" y="289.0" width="150" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="100" y="292.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Linear \(50\to64\)</div></foreignObject><foreignObject x="100" y="318.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">then GELU</div></foreignObject><rect x="340" y="289.0" width="220" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="340" y="292.0" width="220" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">\(K\times\) graph layer</div></foreignObject><foreignObject x="340" y="318.0" width="220" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(H\leftarrow\mathrm{GELU}(\hat A\,H\,W_k)\)</div></foreignObject><rect x="680" y="289.0" width="90" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="680" y="292.0" width="90" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Linear</div></foreignObject><foreignObject x="680" y="318.0" width="90" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to32\)</div></foreignObject><rect x="1250" y="289.0" width="150" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1250" y="292.0" width="150" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Decoder</div></foreignObject><foreignObject x="1250" y="318.0" width="150" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">Linear \(32\to50\)</div></foreignObject><rect x="100" y="165.0" width="170" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="100" y="168.0" width="170" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">4-NN graph</div></foreignObject><foreignObject x="100" y="194.0" width="170" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">same section only</div></foreignObject><rect x="760" y="165.0" width="170" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="760" y="168.0" width="170" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Alignment</div></foreignObject><foreignObject x="760" y="194.0" width="170" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">InfoNCE, SigLIP or none</div></foreignObject><rect x="1040" y="165.0" width="90" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1040" y="167.0" width="90" height="54"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:54px;color:var(--ink);text-align:center;white-space:nowrap">Mean</div></foreignObject><rect x="1520" y="165.0" width="160" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1520" y="168.0" width="160" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Squared error</div></foreignObject><foreignObject x="1520" y="194.0" width="160" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">against \(X^{(1)},X^{(2)}\)</div></foreignObject><rect x="1090" y="419.0" width="190" height="58" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1090" y="422.0" width="190" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--ink);text-align:center;white-space:nowrap">Gaussian mixture</div></foreignObject><foreignObject x="1090" y="448.0" width="190" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">tied covariance</div></foreignObject><foreignObject x="0.0" y="40" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(X^{(1)}\)</div></foreignObject><foreignObject x="0.0" y="72" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">RNA, \(N\times50\)</div></foreignObject><foreignObject x="0.0" y="288" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(X^{(2)}\)</div></foreignObject><foreignObject x="0.0" y="320" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">2nd, \(N\times50\)</div></foreignObject><foreignObject x="0.0" y="164" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\((x,y)\)</div></foreignObject><foreignObject x="0.0" y="196" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">positions</div></foreignObject><foreignObject x="260.0" y="40" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H_0\)</div></foreignObject><foreignObject x="260.0" y="72" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="260.0" y="288" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H_0\)</div></foreignObject><foreignObject x="260.0" y="320" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="365.0" y="164" width="170" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\hat A\)</div></foreignObject><foreignObject x="365.0" y="196" width="170" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times N\), block-diagonal</div></foreignObject><foreignObject x="570.0" y="40" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H_K\)</div></foreignObject><foreignObject x="570.0" y="72" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="570.0" y="288" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H_K\)</div></foreignObject><foreignObject x="570.0" y="320" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times64\)</div></foreignObject><foreignObject x="805.0" y="40" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(z^{(1)}\)</div></foreignObject><foreignObject x="805.0" y="72" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="805.0" y="288" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(z^{(2)}\)</div></foreignObject><foreignObject x="805.0" y="320" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="940.0" y="164" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\ell_{\text{align}}\)</div></foreignObject><foreignObject x="940.0" y="196" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><foreignObject x="1150.0" y="164" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(Z\)</div></foreignObject><foreignObject x="1150.0" y="196" width="70" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times32\)</div></foreignObject><foreignObject x="1410.0" y="40" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\hat X^{(1)}\)</div></foreignObject><foreignObject x="1410.0" y="72" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times50\)</div></foreignObject><foreignObject x="1410.0" y="288" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\hat X^{(2)}\)</div></foreignObject><foreignObject x="1410.0" y="320" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(N\times50\)</div></foreignObject><foreignObject x="1690.0" y="164" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\ell_{\text{rec}}\)</div></foreignObject><foreignObject x="1690.0" y="196" width="80" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><foreignObject x="1100.0" y="528" width="170" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">clusters</div></foreignObject><foreignObject x="1100.0" y="560" width="170" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a label per spot</div></foreignObject><g style="stroke:var(--ink)" stroke-width="1.5" fill="none"><path d="M86 70H100"/><path d="M317 70H340"/><path d="M627 70H680"/><path d="M86 318H100"/><path d="M317 318H340"/><path d="M627 318H680"/><path d="M86 194H100"/><path d="M450 162V99.0"/><path d="M450 222V289.0"/><path d="M845 96V165.0"/><path d="M845 286V223.0"/><path d="M867 70C1085 70 1085 100 1085 165.0"/><path d="M867 318C1085 318 1085 288 1085 223.0"/><path d="M1207 194C1232 194 1226 70 1250 70"/><path d="M1207 194C1232 194 1226 318 1250 318"/><path d="M1472 70C1600 70 1600 100 1600 165.0"/><path d="M1472 318C1600 318 1600 288 1600 223.0"/><path d="M1185 222V419.0"/><path d="M250 70H273" marker-end="url(#fx-ink)"/><path d="M560 70H583" marker-end="url(#fx-ink)"/><path d="M770 70H823" marker-end="url(#fx-ink)"/><path d="M1400 70H1428" marker-end="url(#fx-ink)"/><path d="M250 318H273" marker-end="url(#fx-ink)"/><path d="M560 318H583" marker-end="url(#fx-ink)"/><path d="M770 318H823" marker-end="url(#fx-ink)"/><path d="M1400 318H1428" marker-end="url(#fx-ink)"/><path d="M270 194H372" marker-end="url(#fx-ink)"/><path d="M930 194H958" marker-end="url(#fx-ink)"/><path d="M1130 194H1163" marker-end="url(#fx-ink)"/><path d="M1680 194H1708" marker-end="url(#fx-ink)"/><path d="M1185 477.0V524" marker-end="url(#fx-ink)"/></g><g class="frag" data-f="0" data-f-out="3"><foreignObject x="0" y="402" width="1000" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:left;white-space:nowrap">Loss: \(\mathcal L=\ell_{\text{rec}}+\ell_{\text{align}}\).</div></foreignObject></g></g><g class="frag" data-f="1" data-f-out="2"><foreignObject x="1275" y="6" width="500" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:left;white-space:nowrap"><b style='color:var(--red)'>PairNorm, Zhao &amp; Akoglu (2020)</b></div></foreignObject><rect x="320" y="31.0" width="150" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="320" y="32.0" width="150" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--ink);text-align:center;white-space:nowrap">Linear \(W_k\)</div></foreignObject><foreignObject x="320" y="56.0" width="150" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to64\)</div></foreignObject><rect x="560" y="31.0" width="130" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="560" y="32.0" width="130" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--ink);text-align:center;white-space:nowrap">Average</div></foreignObject><foreignObject x="560" y="56.0" width="130" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(\hat A\,\cdot\)</div></foreignObject><rect x="805" y="31.0" width="190" height="50" fill="none" style="stroke:var(--red)" stroke-width="1.5"/><foreignObject x="805" y="32.0" width="190" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--red);text-align:center;white-space:nowrap">PairNorm</div></foreignObject><foreignObject x="805" y="56.0" width="190" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">center, then rescale</div></foreignObject><rect x="1075" y="31.0" width="90" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1075" y="33.0" width="90" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:46px;color:var(--ink);text-align:center;white-space:nowrap">GELU</div></foreignObject><foreignObject x="260.0" y="39" width="50" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H\)</div></foreignObject><foreignObject x="480.0" y="39" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(HW_k\)</div></foreignObject><foreignObject x="705.0" y="39" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\hat A HW_k\)</div></foreignObject><foreignObject x="1005.0" y="39" width="60" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:center;white-space:nowrap">\(\tilde H\)</div></foreignObject><foreignObject x="1180.0" y="39" width="50" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H\)</div></foreignObject><g stroke-width="1.5" fill="none"><path d="M303 56H320" style="stroke:var(--ink)"/><path d="M542 56H560" style="stroke:var(--ink)"/><path d="M795 56H805" style="stroke:var(--ink)"/><path d="M1055 56H1075" style="stroke:var(--ink)"/><path d="M470 56H487" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/><path d="M690 56H712" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/><path d="M995 56H1012" style="stroke:var(--red)" marker-end="url(#fx-red)"/><path d="M1165 56H1187" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/></g><g fill="none" style="stroke:var(--red)" stroke-width="1.5" stroke-dasharray="6 5"><rect x="240" y="6" width="1005" height="122" rx="6"/><path d="M340 128V174.0M560 128V174.0"/><rect x="333" y="174.0" width="234" height="72" rx="4"/><rect x="333" y="422.0" width="234" height="72" rx="4"/></g><foreignObject x="1275" y="40" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">One graph layer, zoomed in,</div></foreignObject><foreignObject x="1275" y="70" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">repeated \(K\) times in both branches.</div></foreignObject></g><g class="frag" data-f="2" data-f-out="3"><foreignObject x="1275" y="6" width="500" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:left;white-space:nowrap"><b style='color:var(--red)'>APPNP, Gasteiger et al. (2019)</b></div></foreignObject><rect x="320" y="31.0" width="150" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="320" y="32.0" width="150" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--ink);text-align:center;white-space:nowrap">Linear \(W_k\)</div></foreignObject><foreignObject x="320" y="56.0" width="150" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(64\to64\)</div></foreignObject><rect x="560" y="31.0" width="130" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="560" y="32.0" width="130" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--ink);text-align:center;white-space:nowrap">Average</div></foreignObject><foreignObject x="560" y="56.0" width="130" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\(\hat A\,\cdot\)</div></foreignObject><rect x="805" y="31.0" width="190" height="50" fill="none" style="stroke:var(--red)" stroke-width="1.5"/><foreignObject x="805" y="32.0" width="190" height="26"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:26px;color:var(--red);text-align:center;white-space:nowrap">Mix</div></foreignObject><foreignObject x="805" y="56.0" width="190" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">\((1-\alpha)\,\cdot\,+\,\alpha H_0\)</div></foreignObject><rect x="1075" y="31.0" width="90" height="50" fill="none" style="stroke:var(--ink)" stroke-width="1.5"/><foreignObject x="1075" y="33.0" width="90" height="46"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:17px;line-height:46px;color:var(--ink);text-align:center;white-space:nowrap">GELU</div></foreignObject><foreignObject x="260.0" y="39" width="50" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H\)</div></foreignObject><foreignObject x="480.0" y="39" width="70" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(HW_k\)</div></foreignObject><foreignObject x="705.0" y="39" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(\hat A HW_k\)</div></foreignObject><foreignObject x="1005.0" y="39" width="60" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:center;white-space:nowrap">\(H'\)</div></foreignObject><foreignObject x="1180.0" y="39" width="50" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:center;white-space:nowrap">\(H\)</div></foreignObject><foreignObject x="135" y="82" width="80" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:center;white-space:nowrap">\(H_0\)</div></foreignObject><foreignObject x="0" y="138" width="166" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:right;white-space:nowrap">before the GELU</div></foreignObject><g stroke-width="1.5" fill="none"><path d="M303 56H320" style="stroke:var(--ink)"/><path d="M542 56H560" style="stroke:var(--ink)"/><path d="M795 56H805" style="stroke:var(--ink)"/><path d="M1055 56H1075" style="stroke:var(--ink)"/><path d="M200 98H900V81.0" style="stroke:var(--red)"/><path d="M470 56H487" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/><path d="M690 56H712" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/><path d="M995 56H1012" style="stroke:var(--red)" marker-end="url(#fx-red)"/><path d="M1165 56H1187" style="stroke:var(--ink)" marker-end="url(#fx-ink)"/><path d="M175 181.0V118" style="stroke:var(--red)" marker-end="url(#fx-red)"/></g><g fill="none" style="stroke:var(--red)" stroke-width="1.5" stroke-dasharray="6 5"><rect x="240" y="6" width="1005" height="122" rx="6"/><path d="M340 128V174.0M560 128V174.0"/><rect x="333" y="174.0" width="234" height="72" rx="4"/><rect x="333" y="422.0" width="234" height="72" rx="4"/></g><foreignObject x="1275" y="40" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">One graph layer, zoomed in,</div></foreignObject><foreignObject x="1275" y="70" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">repeated \(K\) times in both branches, \(\alpha=0.1\).</div></foreignObject></g><g class="frag" data-f="3"><foreignObject x="1275" y="6" width="500" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--red);text-align:left;white-space:nowrap"><b style='color:var(--red)'>VICReg variance, Bardes et al. (2022)</b></div></foreignObject><rect x="745" y="27.0" width="200" height="58" fill="none" style="stroke:var(--red)" stroke-width="1.5"/><foreignObject x="745" y="30.0" width="200" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--red);text-align:center;white-space:nowrap">Variance hinge</div></foreignObject><foreignObject x="745" y="56.0" width="200" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">std of each dimension \(\geq 1\)</div></foreignObject><foreignObject x="985" y="26" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--red);text-align:center;white-space:nowrap">\(\ell_{\text{var}}^{(1)}\)</div></foreignObject><foreignObject x="985" y="58" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><g stroke-width="1.5" fill="none" style="stroke:var(--red)"><path d="M845 178V85.0"/><path d="M945 56H1000" marker-end="url(#fx-red)"/></g><rect x="745" y="531.0" width="200" height="58" fill="none" style="stroke:var(--red)" stroke-width="1.5"/><foreignObject x="745" y="534.0" width="200" height="28"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:28px;color:var(--red);text-align:center;white-space:nowrap">Variance hinge</div></foreignObject><foreignObject x="745" y="560.0" width="200" height="24"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:24px;color:var(--muted);text-align:center;white-space:nowrap">std of each dimension \(\geq 1\)</div></foreignObject><foreignObject x="985" y="530" width="90" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:21px;line-height:32px;color:var(--red);text-align:center;white-space:nowrap">\(\ell_{\text{var}}^{(2)}\)</div></foreignObject><foreignObject x="985" y="562" width="90" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:14px;line-height:22px;color:var(--muted);text-align:center;white-space:nowrap">a number</div></foreignObject><g stroke-width="1.5" fill="none" style="stroke:var(--red)"><path d="M845 484V531.0"/><path d="M945 560H1000" marker-end="url(#fx-red)"/></g><foreignObject x="1275" y="40" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">One hinge per branch output,</div></foreignObject><foreignObject x="1275" y="70" width="500" height="30"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:18px;line-height:30px;color:var(--red);text-align:left;white-space:nowrap">both added to the loss.</div></foreignObject><foreignObject x="0" y="542" width="1000" height="32"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;line-height:32px;color:var(--ink);text-align:left;white-space:nowrap">Loss: \(\mathcal L=\ell_{\text{rec}}+\ell_{\text{align}}\) <span style='color:var(--red)'>\(+\,\ell_{\text{var}}^{(1)}+\ell_{\text{var}}^{(2)}\)</span>.</div></foreignObject></g></svg></figure>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the three fixes are shown in the model as backup, one at a time, with their additions in red. First, PairNorm centers the spots and rescales them inside every graph layer, after the average and before the GELU. After that, APPNP mixes the averaged features with ten percent of H zero, the output of the first linear layer before its GELU, again inside every graph layer. Finally, the variance term of VICReg passes the output of each branch to a hinge, which is zero when every dimension has a standard deviation of at least one, and adds both hinges to the loss. It should be noted that PairNorm and APPNP change the graph layers of both branches, whereas VICReg changes only the loss. Overall, only APPNP restores the P22 domains, whereas the variance term helps only on MISAR-seq. (backup)</span></aside>
+</section>
+
+<!-- ═════════════ A5 APPENDIX · LOSSES ═════════════ -->
+<section class="slide" data-id="app-losses" data-sec="appendix">
+  <div class="kicker rv"><b>A5</b><span>Appendix</span><span>The two alignment losses</span></div>
+  <h2 class="title"><span class="mask"><span>Losses: InfoNCE and SigLIP</span></span></h2>
+  <div class="c1-6 row3">
+    <div class="box rv" style="--i:1">
+      <div class="label">Score</div>
+      <p style="font-size:20px;margin:0">Let \(u_i\) and \(w_j\) be the two branch outputs of spots \(i\) and \(j\), scaled to unit length. The score of the pair is defined as \(s_{ij}=u_i^\top w_j/\tau\), where the pair \((i,i)\) is the only match.</p>
+    </div>
+    <div class="label rv" style="--i:2">InfoNCE · van den Oord et al., 2018</div>
+    <p class="rv" style="--i:2;font-size:20px;margin:0 0 4px">InfoNCE, averaged over both directions, is defined as follows:</p>
+    <div class="eq rv" style="--i:2;font-size:22px">\[ \ell^{\text{InfoNCE}}=\frac1{2N}\sum_{i=1}^{N}\Big[\Big(-s_{ii}+\log\sum_{j}e^{s_{ij}}\Big)+\Big(-s_{ii}+\log\sum_{j}e^{s_{ji}}\Big)\Big] \]</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:3"><p style="font-size:19px"><b>Key idea:</b> The match of each spot is picked among all \(N\) spots by one softmax, as in HW4,</p></li>
+      <li class="rv" style="--i:3"><p style="font-size:19px"><b>Clusters:</b> If \(C\) clusters share one vector each, then the mean loss is at least \(\log(N/C)\).</p></li>
+    </ul>
+  </div>
+  <div class="c8-12 row3">
+    <div class="label rv" style="--i:4">SigLIP · Zhai et al., ICCV 2023</div>
+    <p class="rv" style="--i:4;font-size:20px;margin:0 0 4px">Let \(b\) be a learned bias, which starts at \(-10\). SigLIP is defined as follows:</p>
+    <div class="eq rv" style="--i:4;font-size:22px">\[ \ell^{\text{SigLIP}}=-\frac1N\sum_{i=1}^{N}\sum_{j=1}^{N}\log\sigma\big(y_{ij}(s_{ij}+b)\big),\quad y_{ij}=\begin{cases}+1,&i=j\\-1,&i\ne j\end{cases} \]</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Key idea:</b> Each pair is classified as a match or not by its own logistic regression,</p></li>
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Clusters:</b> The spots of one cluster are counted as wrong matches, at a cost set by \(\tau\) and \(b\),</p></li>
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Hand-made check:</b> InfoNCE is lowest for spread-out spots, and SigLIP for spread-out spots or 32 clusters, never for 1 to 16 clusters,</p></li>
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Use:</b> InfoNCE is trained in the 504-run grid, whereas SigLIP, the loss of the in-house run, is trained only in the loss experiment.</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the two alignment losses are compared as backup. First, both losses score every pair of spots by the cosine of their branch outputs divided by the temperature, and only a spot with itself is a match. After that, InfoNCE picks the match of each spot among all spots by one softmax, as in Homework 4. Then, SigLIP classifies each pair as a match or not by its own logistic regression, with a learned bias. Finally, on hand-made embeddings, neither loss is lowest for a few large clusters. Overall, InfoNCE is the loss of the main grid, whereas SigLIP, the loss of the in-house run, is trained only in the loss experiment. (backup)</span></aside>
+</section>
+<section class="slide" data-id="app-descent" data-sec="appendix">
+  <div class="kicker rv"><b>A6</b><span>Appendix</span><span>Why depth blurs slowly</span></div>
+  <h2 class="title"><span class="mask"><span>Blur: the descent lemma and the PL condition</span></span></h2>
+  <div class="c1-6 row3">
+    <div class="box rv" style="--i:1">
+      <div class="label">Roughness</div>
+      <p style="font-size:20px;margin:0 0 4px">Let \(\hat A\) be the normalized graph of A2, \(L=I-\hat A\), and \(H\) the input of a blur. The roughness and its gradient are defined as follows:</p>
+      <div class="eq" style="font-size:22px">\[ E(H)=\tfrac12\operatorname{tr}\big(H^\top LH\big),\qquad \nabla E(H)=LH,\qquad H-\nabla E(H)=\hat AH \]</div>
+    </div>
+    <div class="label rv" style="--i:2">Descent lemma · Lecture 7</div>
+    <p class="rv" style="--i:2;font-size:20px;margin:0 0 4px">Let \(\beta=\lambda_{\max}(L)\). A gradient step of size \(\eta\) satisfies the following:</p>
+    <div class="eq rv" style="--i:2;font-size:22px">\[ E\big(H-\eta\nabla E(H)\big)\le E(H)-\eta\Big(1-\frac{\eta\beta}{2}\Big)\big\|\nabla E(H)\big\|_F^2 \]</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:3"><p style="font-size:19px"><b>Smoothness:</b> The eigenvalues of \(\hat A\) lie in \((-1,1]\), so \(\beta&lt;2\), and \(\beta=1.60\) on a \(100\times100\) grid,</p></li>
+      <li class="rv" style="--i:3"><p style="font-size:19px"><b>Step:</b> The blur is the step \(\eta=1&lt;2/\beta\), so every blur lowers \(E\),</p></li>
+      <li class="rv" style="--i:3"><p style="font-size:19px"><b>Minimum:</b> \(E=0\) only when each section is flat, up to the degree of each spot, since no edge links two sections.</p></li>
+    </ul>
+  </div>
+  <div class="c8-12 row3">
+    <div class="label rv" style="--i:4">PL condition · Lecture 8</div>
+    <p class="rv" style="--i:4;font-size:20px;margin:0 0 4px">Let \(\mu=\lambda_2(L)\) be the smallest nonzero eigenvalue of \(L\). For every \(H\) and \(K\), the following holds:</p>
+    <div class="eq rv" style="--i:4;font-size:22px">\[ \tfrac12\big\|\nabla E(H)\big\|_F^2\ge\mu\,E(H),\qquad E\big(\hat A^KH\big)\le(1-\mu)^{2K}E(H) \]</div>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Per direction:</b> An eigenvector of \(L\) with eigenvalue \(\lambda\) is multiplied by \(1-\lambda\) at each blur, and \(|1-\lambda|\le1-\mu\) for every \(\lambda\ne0\),</p></li>
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Fine details:</b> Directions with a large \(\lambda\), such as a sharp change from one domain to the next, fade within a few blurs,</p></li>
+      <li class="rv" style="--i:5"><p style="font-size:19px"><b>Broad patterns:</b> With \(\mu=1.98\times10^{-4}\) and \(\kappa=\beta/\mu\approx8{,}100\) on a \(100\times100\) grid, the slowest direction keeps \((1-\mu)^{8}\approx99.8\%\) of its size after 8 blurs.</p></li>
+    </ul>
+  </div>
+  <p class="takeaway rv" style="--i:6;grid-row:4;grid-column:1 / -1"><span class="label">Overall</span>Every blur lowers the roughness and erases the fine details first, whereas a flat vector per section needs about \(1/\mu\approx5{,}000\) blurs.</p>
+  <aside class="notes"><span data-s="0">In this slide, the descent lemma and the PL condition are applied to the blur as backup. First, the roughness is half the trace of H transpose L H, its gradient is L H, and one gradient step of size one is exactly the blur. After that, the eigenvalues of L are below two, so by the descent lemma, a step of size one lowers the roughness, and the roughness is zero only when each section is flat, since no edge links two sections. Then, the PL condition holds with the smallest nonzero eigenvalue mu, so the roughness falls at least like one minus mu to the power two K. Finally, each direction is multiplied by one minus its eigenvalue at each blur, so the fine details fade within a few blurs, whereas the slowest direction keeps 99.8 percent of its size after eight blurs on a 100 by 100 grid. It should be noted that this is exact only for the blur alone, since the weights and the GELU between blurs can raise the roughness again. Overall, depth erases the fine details first, whereas a flat vector per section needs about five thousand blurs. (backup)</span></aside>
+</section>
+<section class="slide" data-id="app-loss" data-sec="appendix">
+  <div class="kicker rv"><b>A7</b><span>Appendix</span><span>The loss experiment</span><span>\(K=8\), RNA + epigenomic, mean over 3 seeds and both temperatures</span></div>
+  <h2 class="title"><span class="mask"><span>Loss: no section shortcut, but no giant cluster without it</span></span></h2>
+  <div class="c1-12 row3">
+    <table class="ptab xl rv" style="--i:1">
+      <tr><th>\(K=8\)</th><th>InfoNCE</th><th>SigLIP</th><th>No alignment loss</th></tr>
+      <tr><td>Domain ARI, P22, \(S=1\)</td><td>0.13</td><td>0.11</td><td><b>0.43</b></td></tr>
+      <tr><td>Domain ARI, P22, \(S=4\)</td><td>0.02</td><td>0.05</td><td><b>0.27</b></td></tr>
+      <tr><td>Largest cluster, P22, \(S=4\)</td><td>75%</td><td>66%</td><td><b>32%</b></td></tr>
+      <tr><td>Domain ARI, MISAR-seq, \(S=4\)</td><td>0.21</td><td>0.26</td><td>0.18</td></tr>
+      <tr><td>Section ARI, P22, \(S=4\)</td><td>0.10</td><td>0.13</td><td>0.14</td></tr>
+      <tr><td>Section ARI, \(S=4\), shared inputs, P22 / MISAR-seq</td><td>0.13 / 0.23</td><td>0.16 / 0.24</td><td><b>0.41 / 0.41</b></td></tr>
+    </table>
+    <ul class="steps" style="list-style:none;padding:0">
+      <li class="frag" data-f="1"><p><b>Section ARI:</b> Removing the loss does not lower it, and with shared inputs it even rises to 0.41, so the loss does not match spots by section,</p></li>
+      <li class="frag" data-f="2"><p><b>Giant cluster:</b> Without the loss, the P22 domain ARI is 0.43 on one section and 0.27 on four, against 0.13 and 0.02, and the largest cluster shrinks from 75% to 32%,</p></li>
+      <li class="frag" data-f="3"><p><b>SigLIP:</b> It behaves like InfoNCE, so the in-house section ARI of 0.48–0.52 is not reproduced by the loss either.</p></li>
+    </ul>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the loss experiment is shown in full as backup: at eight layers, the alignment loss is replaced by SigLIP or removed. First, removing the loss does not lower the section ARI, and with shared inputs, it even rises to 0.41 in both collections; in other words, the loss removes a section offset instead of creating one. After that, without the loss, the P22 domain ARI is 0.43 on one section and 0.27 on four, against 0.13 and 0.02 with it, and the largest cluster shrinks from 75 to 32 percent of the spots. Finally, SigLIP behaves like InfoNCE, so the in-house section ARI is not reproduced by the loss either. It should be noted that the runs without the loss have three seeds and no temperature, and the mechanism behind the giant cluster is not yet tested. Overall, the loss is not a section shortcut, but the P22 giant cluster appears only with it. (backup)</span></aside>
+</section>
+
+
+<footer class="chrome" id="bottom">
+  <div class="l">Tien-Thanh Bui · MAP 6197 final project · Fall 2026</div>
+  <div class="r"><span>← → navigate · D theme · N notes · ? help</span>
+    <button id="prev" aria-label="Previous"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 2 L4 7 L9 12"/></svg></button>
+    <button id="next" aria-label="Next"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 2 L10 7 L5 12"/></svg></button>
+  </div>
+</footer>
+
+<div id="progress"></div>
+</div>
+
+<div class="rotate-hint" id="rotate-hint">Rotate to landscape for the full view <span aria-hidden="true">✕</span></div>
+<div id="notes"><div class="h"><span id="notes-title">Speaker notes</span><span>N to hide</span></div><div id="notes-body"></div></div>
+<div id="prompter"><div class="h"><span id="pr-count"></span><span id="pr-next"></span><span id="pr-timer"></span></div><div id="pr-body"></div></div>
+<div id="help"><div class="p">
+  <h4>Controls</h4>
+  <div><kbd>→</kbd><kbd>Space</kbd>next step / slide</div>
+  <div><kbd>←</kbd>previous</div>
+  <div><kbd>N</kbd>speaker notes &nbsp; <kbd>T</kbd>reset timer</div>
+  <div><kbd>P</kbd>teleprompter in a second window, kept in sync</div>
+  <div><kbd>D</kbd>light / dark mode (dark is default)</div>
+  <div><kbd>F</kbd>fullscreen &nbsp; <kbd>Home</kbd><kbd>End</kbd>first / last</div>
+  <div class="touch-only" style="margin-top:10px"><b>Touch:</b> swipe left / right to step through slides · Notes button for speaker notes</div>
+  <div style="margin-top:10px;color:#6b6b6b">Hover a figure for values. Add ?light for light mode, ?static to show every step. Click outside to close.</div>
+</div></div>
+
+<script src="figures/plotly.min.js"></script>
+<script src="figures/deck/evidence_airball_map.js"></script>
+<script src="figures/deck/sec_q1_erank.js"></script>
+<script src="figures/deck/sec_q2_sections.js"></script>
+<script src="figures/deck/sec_q3_fixes.js"></script>
+<script src="figures/deck/appendix_annot_p22.js"></script>
+<script src="figures/deck/appendix_annot_misar.js"></script>
+<script>
+// Deck engine: the site's Neural Collapse deck engine, without its animation players; Plotly figures instead.
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0, step = 0, applyingRemote = false;
+// Two windows of this deck (projector and ?prompter) share one channel per file, so other decks are not affected.
+const PROMPTER = /[?&]prompter/.test(location.search), chan = 'BroadcastChannel' in window ? new BroadcastChannel('deck:' + location.pathname) : null;
+if (PROMPTER) document.documentElement.classList.add('prompter');
+// Figures are authored in the light palette (plot_style.py); each light colour is swapped for the current theme's token.
+const FIG_TOKENS = { '#010101': '--ink', '#6b6b6b': '--muted', '#a3a3a3': '--faint', '#dcdcdc': '--rule', '#286287': '--blue', '#da9740': '--orange', '#d7473a': '--red',
+  '#378d68': '--c0', '#8550a0': '--c1', '#7c404a': '--c2', '#d2487a': '--c3', '#16a39e': '--c4', '#758b42': '--c5', '#6c3b27': '--c6', '#a42384': '--c7', '#9c8cbd': '--c8', '#45767b': '--c9' };
+const FIG_RE = new RegExp(Object.keys(FIG_TOKENS).join('|'), 'g');
+
+function layout() {
+  stage.style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  // Redraw every figure in the current theme and font; layout() runs on boot, resize and every theme switch.
+  if (!window.Plotly || !window.DECK_FIGS) return;
+  const cs = getComputedStyle(document.documentElement), font = cs.getPropertyValue('--font').trim();
+  const figs = JSON.parse(JSON.stringify(window.DECK_FIGS).replace(FIG_RE, c => cs.getPropertyValue(FIG_TOKENS[c]).trim()));
+  document.querySelectorAll('.plot').forEach(el => {
+    const f = figs[el.dataset.fig];
+    if (!f) return;
+    f.layout.font = Object.assign(f.layout.font || {}, { family: font });
+    Plotly.react(el, f.data, f.layout, { displayModeBar: false, responsive: false });
+  });
+}
+
+function maxStep(i) { return Math.max(0, ...[...slides[i].querySelectorAll('.frag')].map(e => +e.dataset.f)); }
+function applyStep() {
+  slides[cur].querySelectorAll('.frag').forEach(e => e.classList.toggle('on', +e.dataset.f <= step && !(e.dataset.fOut && step >= +e.dataset.fOut)));
+  // Every slide or click change made here reaches the other window (projector or prompter) with the elapsed time.
+  if (!applyingRemote) chan?.postMessage({ cur, step, t: t0 == null ? null : performance.now() - t0 });
+  if (PROMPTER) renderPrompter();
+}
+// Teleprompter: the notes of the current slide, whose cues (span data-s = click step) are lit up to the current click.
+function renderPrompter() {
+  const body = document.getElementById('pr-body');
+  if (body.dataset.slide !== String(cur)) { body.innerHTML = slides[cur].querySelector('.notes')?.innerHTML ?? ''; body.dataset.slide = cur; body.scrollTop = 0; }
+  const cues = [...body.querySelectorAll('[data-s]')], now = Math.max(-1, ...cues.map(c => +c.dataset.s).filter(v => v <= step));
+  cues.forEach(c => { c.classList.toggle('now', +c.dataset.s === now); c.classList.toggle('past', +c.dataset.s < now); });
+  body.querySelector('.now')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  document.getElementById('pr-count').textContent = `${document.querySelector('#top .count').textContent} · click ${step} of ${maxStep(cur)}`;
+  document.getElementById('pr-next').textContent = slides[cur + 1] ? `Next: ${slides[cur + 1].querySelector('h1, h2')?.textContent.trim() ?? ''}` : 'Last slide';
+}
+function go(i, st = 0) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides[cur].classList.remove('active');
+  cur = i; step = st;
+  const s = slides[cur]; s.classList.add('active');
+  stage.classList.toggle('dark', s.classList.contains('dark'));
+  // The count stops at the end slide; appendix slides show their kicker label (A1, A2, ...) instead.
+  const nMain = slides.findIndex(x => x.dataset.id === 'end') + 1 || slides.length, inApp = cur >= nMain;
+  const label = inApp ? `Appendix ${s.querySelector('.kicker b')?.textContent ?? ''}`.trim() : `${String(cur + 1).padStart(2, '0')} / ${nMain}`;
+  document.querySelector('#top .count').textContent = label;
+  document.querySelectorAll('#top nav a').forEach(a => a.classList.toggle('on', a.dataset.sec === s.dataset.sec));
+  document.getElementById('progress').style.width = `${Math.min(cur + 1, nMain) / nMain * 100}%`;
+  const nb = document.getElementById('notes-body'), note = s.querySelector('.notes');
+  nb.innerHTML = note ? note.innerHTML : ''; document.getElementById('notes-title').textContent = `Speaker notes · ${inApp ? label : 'slide ' + (cur + 1)}`;
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { }
+  applyStep();
+}
+// Theme: flip the token set on <html>, then redraw every figure.
+function toggleTheme() { document.documentElement.classList.toggle('light'); layout(); }
+function next() { if (step < maxStep(cur)) { step++; applyStep(); } else if (cur < slides.length - 1) go(cur + 1, 0); }
+function prev() { if (step > 0) { step--; applyStep(); } else if (cur > 0) go(cur - 1, maxStep(cur - 1)); }
+
+// timer (15-minute talk)
+let t0 = null, timerEl = document.querySelector('#top .timer');
+function startTimer() { if (t0 == null) t0 = performance.now(); }
+setInterval(() => { const s = t0 == null ? 0 : Math.floor((performance.now() - t0) / 1000); timerEl.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')} / 15:00`; timerEl.classList.toggle('over', s > 900); document.getElementById('pr-timer').textContent = timerEl.textContent; }, 500);
+timerEl.onclick = () => { t0 = null; };
+let pin = '';
+// A received state is applied without being sent back: an echo could arrive after a newer click and undo it.
+if (chan) chan.onmessage = ({ data: d }) => {
+  if (d.t != null) t0 = performance.now() - d.t;
+  applyingRemote = true;
+  if (d.cur !== cur) go(d.cur, d.step); else if (d.step !== step) { step = d.step; applyStep(); }
+  applyingRemote = false;
+};
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  pin = /^[0-9]$/.test(k) ? (pin + k).slice(-4) : '';
+  if (pin === '7777') { pin = ''; document.documentElement.classList.toggle('princess'); layout(); return; }
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); startTimer(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(slides.length - 1);
+  else if (k === 'n' || k === 'N') document.getElementById('notes').classList.toggle('on');
+  // The prompter opens on this slide and click (#slide.step), so opening it does not move the projector.
+  else if ((k === 'p' || k === 'P') && !PROMPTER) window.open(`${location.pathname}?prompter${/[?&]light/.test(location.search) ? '&light' : ''}#${cur + 1}.${step}`, 'prompter');
+  else if (k === 't' || k === 'T') t0 = performance.now();
+  else if (k === 'd' || k === 'D') toggleTheme();
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }); }
+  else if (k === '?' || k === 'h' || k === 'H') document.getElementById('help').classList.toggle('on');
+  else if (k === 'Escape') { document.getElementById('help').classList.remove('on'); }
+});
+document.getElementById('help').onclick = e => { if (e.target.id === 'help') e.currentTarget.classList.remove('on'); };
+document.getElementById('next').onclick = () => { startTimer(); next(); };
+document.getElementById('prev').onclick = () => prev();
+document.getElementById('theme').onclick = () => toggleTheme();
+document.querySelector('#top .mark').onclick = () => go(0);
+document.querySelectorAll('#top nav a').forEach(a => a.onclick = () => go(slides.findIndex(s => s.dataset.sec === a.dataset.sec)));
+
+// ───────────────────────── touch devices ─────────────────────────
+// html.touch turns on the touch layout; set from the media query, or on the first real touch (hybrid laptops)
+if (matchMedia('(hover: none), (pointer: coarse)').matches) document.documentElement.classList.add('touch');
+addEventListener('touchstart', () => document.documentElement.classList.add('touch'), { once: true, passive: true });
+// swipe = ← / →. Touch events, not pointer events: the browser can cancel pointer streams it treats as a pan.
+// Drags that start on a figure, a control or an overlay belong to that element.
+let swipe = null;
+document.addEventListener('touchstart', e => {
+  const el = e.target, t = e.touches[0];
+  const owned = el.closest('input, button, a, .plot, #notes, #help, #rotate-hint') || document.getElementById('help').classList.contains('on');
+  swipe = e.touches.length === 1 && !owned ? { x: t.clientX, y: t.clientY, t: performance.now() } : null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = performance.now() - swipe.t < 800;
+  swipe = null;
+  if (quick && Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { if (dx < 0) { startTimer(); next(); } else prev(); }
+}, { passive: true });
+document.getElementById('t-notes').onclick = () => document.getElementById('notes').classList.toggle('on');
+document.getElementById('t-help').onclick = () => document.getElementById('help').classList.toggle('on');
+// Fullscreen: iPad Safari only has the webkit-prefixed API on older versions; hide the button where neither exists (iPhone)
+{
+  const root = document.documentElement, enter = root.requestFullscreen || root.webkitRequestFullscreen, fsBtn = document.getElementById('t-fs');
+  if (!enter) fsBtn.remove();
+  else fsBtn.onclick = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else Promise.resolve(enter.call(root)).catch(() => { });
+  };
+}
+// princess mode without a keyboard: 4 taps on the slide counter within 1.5 s (the touch stand-in for typing 7777)
+let counterTaps = [];
+document.querySelector('#top .count').addEventListener('click', () => {
+  const now = performance.now();
+  counterTaps = counterTaps.filter(t => now - t < 1500).concat(now);
+  if (counterTaps.length >= 4) { counterTaps = []; document.documentElement.classList.toggle('princess'); layout(); }
+});
+document.getElementById('rotate-hint').onclick = e => e.currentTarget.classList.add('gone');
+
+function boot() {
+  if (boot.done) return; boot.done = true;
+  if (/[?&]light/.test(location.search)) document.documentElement.classList.add('light');
+  if (/[?&]princess/.test(location.search)) document.documentElement.classList.add('princess');
+  layout();
+  const h = parseInt(location.hash.slice(1), 10);
+  go(isFinite(h) ? h - 1 : 0, +location.hash.split('.')[1] || 0);
+  // ?static: no transitions and every step of the current slide shown (screenshots, handouts)
+  if (/[?&]static/.test(location.search)) { stage.classList.add('static'); step = maxStep(cur); applyStep(); }
+}
+window.addEventListener('resize', layout);
+// Start after MathJax has typeset (so layout is final), with a fallback if the CDN is unreachable.
+document.addEventListener('mathjax-ready', () => { boot(); layout(); });
+window.addEventListener('load', () => setTimeout(boot, 2500));
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (boot.done) layout(); });
+</script>
+</body>
+</html>
