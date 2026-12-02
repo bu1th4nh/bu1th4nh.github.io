@@ -515,8 +515,8 @@ mjx-container{color:inherit}
     </div>
     <ul class="steps" style="list-style:none;padding:0">
       <li class="frag" data-f="4"><p><b>Convolution:</b> \(\hat A\) is the blur kernel, like the Toeplitz matrix of Lecture 13 but on a graph, and no edge links two sections,</p></li>
-      <li class="frag" data-f="5"><p><b>Descent lemma:</b> Each blur is a gradient step on the roughness \(E(H)=\tfrac12\operatorname{tr}\big(H^\top(I-\hat A)H\big)\), so neighbours become more alike after every blur (Lecture 7, A6),</p></li>
-      <li class="frag" data-f="6"><p><b>PL condition:</b> Repeated blurs erase fine details quickly but broad patterns slowly, since \(\kappa\approx8{,}100\) on a \(100\times100\) grid (Lecture 8, A6).</p></li>
+      <li class="frag" data-f="5"><p><b>Descent lemma:</b> Each blur is a gradient step on the roughness \(E(H)=\tfrac12\operatorname{tr}\big(H^\top(I-\hat A)H\big)\), so neighbours become more alike after every blur (Lecture 7, A7),</p></li>
+      <li class="frag" data-f="6"><p><b>PL condition:</b> Repeated blurs erase fine details quickly but broad patterns slowly, since \(\kappa\approx8{,}100\) on a \(100\times100\) grid (Lecture 8, A7).</p></li>
     </ul>
   </div>
   <aside class="notes"><span data-s="0">In this slide, the model is introduced through the course.</span><br><br><span data-s="1">First, the autoencoder is the empirical risk minimization of Lecture 2 with the input as its own label, and the bottleneck excludes the identity map.</span><br><br><span data-s="2">After that, InfoNCE is the softmax cross-entropy of Homework 4, where the class is the spot itself;<br></span><span data-s="3">in other words, when the spots of a cluster share one vector, they cannot be told apart, so the mean loss is at least the log of the number of spots per cluster.</span><br><br><span data-s="4">Then, a graph layer works like a convolution layer of a CNN with a blur filter: each spot is replaced by the average of its neighbours, and the sections share no edge.</span><br><br><span data-s="5">Specifically, one blur is one gradient step on the roughness of the embedding, which measures how much neighbouring spots differ, so by the descent lemma, every blur makes the embedding smoother.</span><br><br><span data-s="6">Finally, by the PL condition, fine details fade first and broad patterns slowly, since the condition number is about eight thousand one hundred on a 100 by 100 grid.</span><br><br><span data-s="6">It should be noted that the bound needs equal vectors, so it says nothing about close vectors, such as those of the P22 giant cluster on the fixes slide.</span><br><br><span data-s="6">In addition, only the blur is a descent step, and the weights and the GELU can raise the roughness again.</span><br><br><span data-s="6">Overall, the loss penalises equal vectors, and depth blurs, but slowly.</span><br><br>(≈1:30)</aside>
@@ -636,7 +636,7 @@ mjx-container{color:inherit}
       <li class="frag" data-f="2"><p><b>Why:</b> Each layer mixes back a share \(\alpha\) of the input, \(Z^{k+1}=(1-\alpha)\hat AZ^k+\alpha H\), like a skip connection, so every spot keeps part of its own features instead of fading away,</p></li>
       <li class="frag" data-f="3"><p><b>Centering:</b> It leaves P22 at 0.02, since it removes only the section means, while the giant cluster spans all four sections,</p></li>
       <li class="frag" data-f="4"><p><b>Shared inputs:</b> They help most on MISAR-seq with ATAC, from 0.21 to 0.40, but at a higher section ARI,</p></li>
-      <li class="frag" data-f="5"><p><b>No alignment loss:</b> It restores P22 from 0.02 to 0.27 and shrinks the largest cluster from 75% to 32%, while the section ARI does not fall, so the loss is not a section shortcut (A7).</p></li>
+      <li class="frag" data-f="5"><p><b>No alignment loss:</b> It restores P22 from 0.02 to 0.27 and shrinks the largest cluster from 75% to 32%, while the section ARI does not fall, so the loss is not a section shortcut (A8).</p></li>
     </ul>
   </div>
   <aside class="notes"><span data-s="0">Then, can we bring the domains back? I tried six known fixes, plus one more experiment for the last suspect: removing the alignment loss, all at four sections and eight layers.</span><br><br><span data-s="1">Among the fixes, only one works: APPNP. On P22, it brings the domain ARI from 0.02 to 0.25 with the epigenomic data, and from 0.12 to 0.30 with the image.</span><br><br><span data-s="2">Why does it work? Each layer mixes back a share alpha of the input, like a skip connection. So, however many layers blur the embedding, every spot keeps part of its own features, and the fine details do not fade away completely.</span><br><br><span data-s="3">Centering, on the other hand, does nothing: P22 stays at 0.02, because the giant cluster spans all four sections, so there is no section offset to remove. </span><span data-s="4">The shared inputs help most on MISAR-seq with ATAC, but at a higher section ARI. And PairNorm and VICReg target a rank collapse, which never happens.</span><br><br><span data-s="5">Finally, the alignment loss. Removing it restores P22 almost as much as APPNP, from 0.02 to 0.27, and the largest cluster shrinks from 75% to 32%. But the section ARI does not fall, so the loss is not a shortcut that matches spots by section. The full experiment, with SigLIP, is in the appendix.</span><br><br><span data-s="5">So, the P22 failure is a loss of local signal, not a section offset.</span><br><br>(≈1:30)</aside>
@@ -774,9 +774,43 @@ mjx-container{color:inherit}
   <aside class="notes"><span data-s="0">In this slide, the three fixes are shown in the model as backup, one at a time, with their additions in red. First, PairNorm centers the spots and rescales them inside every graph layer, after the average and before the GELU. After that, APPNP mixes the averaged features with ten percent of H zero, the output of the first linear layer before its GELU, again inside every graph layer. Finally, the variance term of VICReg passes the output of each branch to a hinge, which is zero when every dimension has a standard deviation of at least one, and adds both hinges to the loss. It should be noted that PairNorm and APPNP change the graph layers of both branches, whereas VICReg changes only the loss. Overall, only APPNP restores the P22 domains, whereas the variance term helps only on MISAR-seq. (backup)</span></aside>
 </section>
 
-<!-- ═════════════ A5 APPENDIX · LOSSES ═════════════ -->
+<!-- ═════════════ A5 APPENDIX · SECTION FIXES ═════════════ -->
+<section class="slide" data-id="app-section-fixes" data-sec="appendix">
+  <div class="kicker rv"><b>A5</b><span>Appendix</span><span>The two section fixes</span></div>
+  <h2 class="title"><span class="mask"><span>Fixes: latent centering and shared inputs</span></span></h2>
+  <div class="c1-12 row3" style="display:flex;flex-direction:column;gap:18px;min-height:0">
+    <p class="rv" style="--i:1;font-size:20px;margin:0">Let \(\mathcal S(i)\) be the spots in the section of spot \(i\), \(z^{(m)}_i\) the output of branch \(m\) for spot \(i\), and \(X_s\) the measurements of section \(s\). The two fixes and their combination are defined as follows:</p>
+    <div class="cards" style="grid-template-columns:1fr 1fr 1fr;column-gap:24px">
+      <div class="card rv" style="--i:2"><div class="label">Latent centering · per section</div>
+        <div class="eq" style="font-size:20px">\[ z^{(m)}_i\leftarrow z^{(m)}_i-\tfrac1{|\mathcal S(i)|}\textstyle\sum_{j\in\mathcal S(i)} z^{(m)}_j,\qquad m=1,2 \]</div>
+        <p style="font-size:18px"><b>Where:</b> On both branch outputs, before the mean, the decoders and the alignment loss,</p>
+        <p style="font-size:18px"><b>Aim:</b> A section offset is removed, like the input centering of Lecture 15, so that it cannot be used to match the modalities.</p></div>
+      <div class="card rv" style="--i:3"><div class="label">Shared inputs · one fit on the pooled sections</div>
+        <div class="eq" style="font-size:20px">\[ X^{(m)}=\operatorname{PCA}_{50}\big([X_1;X_2;\dots;X_S]\big) \]</div>
+        <p style="font-size:18px"><b>Where:</b> Before the model, in place of the inputs fit in each section: RNA on the shared genes, ATAC by LSI on the shared regions and the image on its own features, while the P22 epigenomic inputs stay per section, since the four assays differ,</p>
+        <p style="font-size:18px"><b>Aim:</b> Every input dimension means the same in every section, so that the spots of different sections are comparable.</p></div>
+      <div class="card rv" style="--i:4"><div class="label">Both · shared inputs, then centering</div>
+        <div class="eq" style="font-size:20px">\[ z^{(m)}_i\leftarrow z^{(m)}_i-\bar z^{(m)}_{\mathcal S(i)}\quad\text{on the shared inputs} \]</div>
+        <p style="font-size:18px"><b>Where:</b> Both of the above,</p>
+        <p style="font-size:18px"><b>Aim:</b> The inputs are comparable, while the section offset that they keep is removed in the embedding.</p></div>
+    </div>
+    <table class="ptab rv" style="--i:5;font-size:20px;margin:0">
+      <tr><th>\(S=4,\ K=8\), mean over \(\tau\) and 3 seeds</th><th>No fix</th><th>Centering</th><th>Shared inputs</th><th>Both</th></tr>
+      <tr><td>Domain ARI, P22, RNA + epigenomic</td><td>0.02</td><td>0.02</td><td>0.06</td><td><b>0.08</b></td></tr>
+      <tr><td>Domain ARI, P22, RNA + image</td><td>0.12</td><td><b>0.18</b></td><td>0.15</td><td>0.12</td></tr>
+      <tr><td>Domain ARI, MISAR-seq, RNA + ATAC</td><td>0.21</td><td>0.20</td><td><b>0.40</b></td><td>0.10</td></tr>
+      <tr><td>Domain ARI, MISAR-seq, RNA + image</td><td>0.22</td><td>0.23</td><td>0.21</td><td><b>0.26</b></td></tr>
+      <tr><td>Section ARI, MISAR-seq, RNA + ATAC</td><td>0.08</td><td>0.04</td><td>0.22</td><td>0.02</td></tr>
+      <tr><td>Effective rank, MISAR-seq, RNA + ATAC</td><td>24.9</td><td>10.5</td><td>10.3</td><td>4.8</td></tr>
+    </table>
+    <p class="takeaway rv" style="--i:6;margin-top:auto"><span class="label">Overall</span>Neither fix restores P22 as APPNP does, and the shared inputs help MISAR-seq with ATAC only at a higher section ARI.</p>
+  </div>
+  <aside class="notes"><span data-s="0">In this slide, the two fixes that target the sections are defined as backup. First, latent centering subtracts the mean of each section from both branch outputs, before they are averaged, decoded and aligned, so that a section offset cannot be used to match the modalities. After that, the shared inputs are fit once on the pooled sections, so that every input dimension means the same in every section; for P22, only RNA and the image are refit, since the four epigenomic assays measure different things. Then, the two fixes are combined, by centering the embedding of the shared inputs. Finally, the table shows the domain ARI, the section ARI and the effective rank at four sections and eight layers. Overall, neither fix restores P22 as APPNP does, the shared inputs help most on MISAR-seq with ATAC, from 0.21 to 0.40, but at a higher section ARI, and adding centering there lowers the effective rank to 4.8. (backup)</span></aside>
+</section>
+
+<!-- ═════════════ A6 APPENDIX · LOSSES ═════════════ -->
 <section class="slide" data-id="app-losses" data-sec="appendix">
-  <div class="kicker rv"><b>A5</b><span>Appendix</span><span>The two alignment losses</span></div>
+  <div class="kicker rv"><b>A6</b><span>Appendix</span><span>The two alignment losses</span></div>
   <h2 class="title"><span class="mask"><span>Losses: InfoNCE and SigLIP</span></span></h2>
   <div class="c1-6 row3">
     <div class="box rv" style="--i:1">
@@ -805,7 +839,7 @@ mjx-container{color:inherit}
   <aside class="notes"><span data-s="0">In this slide, the two alignment losses are compared as backup. First, both losses score every pair of spots by the cosine of their branch outputs divided by the temperature, and only a spot with itself is a match. After that, InfoNCE picks the match of each spot among all spots by one softmax, as in Homework 4. Then, SigLIP classifies each pair as a match or not by its own logistic regression, with a learned bias. Finally, on hand-made embeddings, neither loss is lowest for a few large clusters. Overall, InfoNCE is the loss of the main grid, whereas SigLIP, the loss of the in-house run, is trained only in the loss experiment. (backup)</span></aside>
 </section>
 <section class="slide" data-id="app-descent" data-sec="appendix">
-  <div class="kicker rv"><b>A6</b><span>Appendix</span><span>Why depth blurs slowly</span></div>
+  <div class="kicker rv"><b>A7</b><span>Appendix</span><span>Why depth blurs slowly</span></div>
   <h2 class="title"><span class="mask"><span>Blur: the descent lemma and the PL condition</span></span></h2>
   <div class="c1-6 row3">
     <div class="box rv" style="--i:1">
@@ -836,7 +870,7 @@ mjx-container{color:inherit}
   <aside class="notes"><span data-s="0">In this slide, the descent lemma and the PL condition are applied to the blur as backup. First, the roughness is half the trace of H transpose L H, its gradient is L H, and one gradient step of size one is exactly the blur. After that, the eigenvalues of L are below two, so by the descent lemma, a step of size one lowers the roughness, and the roughness is zero only when each section is flat, since no edge links two sections. Then, the PL condition holds with the smallest nonzero eigenvalue mu, so the roughness falls at least like one minus mu to the power two K. Finally, each direction is multiplied by one minus its eigenvalue at each blur, so the fine details fade within a few blurs, whereas the slowest direction keeps 99.8 percent of its size after eight blurs on a 100 by 100 grid. It should be noted that this is exact only for the blur alone, since the weights and the GELU between blurs can raise the roughness again. Overall, depth erases the fine details first, whereas a flat vector per section needs about five thousand blurs. (backup)</span></aside>
 </section>
 <section class="slide" data-id="app-loss" data-sec="appendix">
-  <div class="kicker rv"><b>A7</b><span>Appendix</span><span>The loss experiment</span><span>\(K=8\), RNA + epigenomic, mean over 3 seeds and both temperatures</span></div>
+  <div class="kicker rv"><b>A8</b><span>Appendix</span><span>The loss experiment</span><span>\(K=8\), RNA + epigenomic, mean over 3 seeds and both temperatures</span></div>
   <h2 class="title"><span class="mask"><span>Loss: no section shortcut, but no giant cluster without it</span></span></h2>
   <div class="c1-12 row3">
     <table class="ptab xl rv" style="--i:1">
